@@ -1,14 +1,287 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>GravityPort · 安装浏览器扩展</title>
-    <link rel="canonical" href="https://gravityport.azhuilab.com/#install" />
-    <meta http-equiv="refresh" content="0; url=../#install" />
+    <title data-i18n="gd.meta.title">安装浏览器扩展 · GravityPort</title>
+    <meta name="description" data-i18n-attr="content:gd.meta.description" content="GravityPort 浏览器扩展安装教程：从 App 的文件夹加载一次，之后跟随 GravityPort 自动更新。包括 Mac 和 Windows 的选文件夹方法、Edge、从旧版迁移和常见问题。" />
+    <meta name="theme-color" content="#f2f3f0" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GravityPort" />
+    <meta property="og:locale" data-i18n-attr="content:gd.meta.ogLocale" content="zh_CN" />
+    <meta property="og:title" data-i18n-attr="content:gd.meta.title" content="安装浏览器扩展 · GravityPort" />
+    <meta property="og:description" data-i18n-attr="content:gd.meta.description" content="GravityPort 浏览器扩展安装教程：从 App 的文件夹加载一次，之后跟随 GravityPort 自动更新。包括 Mac 和 Windows 的选文件夹方法、Edge、从旧版迁移和常见问题。" />
+    <meta property="og:url" data-i18n-attr="content:gd.meta.ogUrl" content="https://gravityport.azhuilab.com/guide/" />
+    <meta property="og:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" data-i18n-attr="content:gd.meta.ogImageAlt" content="GravityPort 浏览器扩展安装教程" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <link rel="canonical" href="https://gravityport.azhuilab.com/guide/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://gravityport.azhuilab.com/guide/" />
+    <link rel="alternate" hreflang="en" href="https://gravityport.azhuilab.com/en/guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://gravityport.azhuilab.com/en/guide/" />
+    <link rel="icon" href="../assets/gravityport-mark.svg?v=20261029-w2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="preload" href="../assets/fonts/archivo-latin.woff2?v=20261029-w2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/noto-sans-sc-900.woff2?v=20261128-guide" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../site/press.css?v=20261128-guide" />
+    <script src="../site/boot.js?v=20261029-w2"></script>
+    <script src="../site/strings.js?v=20261128-guide" defer></script>
+    <script src="../site/guide-strings.js?v=20261128-guide" defer></script>
+    <script src="../site/press.js?v=20261128-guide" defer></script>
   </head>
-  <body>
-    <p>安装步骤已经移到官网首页：<a href="../#install">打开安装浏览器扩展</a>。<br />The install steps now live on the home page: <a href="../#install">Install the browser extension</a>.</p>
+  <body class="page-guide">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4.8 13a4.7 4.7 0 0 1 6.6-6.7l.6.6.6-.6a4.7 4.7 0 0 1 6.6 6.7Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l.7 12a1.5 1.5 0 0 0 1.5 1.5h5.6a1.5 1.5 0 0 0 1.5-1.5L17 7M10 10.5v6M14 10.5v6" /></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6.5L18.5 9" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M6.5 17.5l11-11" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4.5 4.5" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 4-.5 2-2 .9-1.9-.5-2 3.4 1.4 1.5v2.4l-1.4 1.5 2 3.4 1.9-.5 2 .9.5 2h4l.5-2 2-.9 1.9.5 2-3.4-1.4-1.5v-2.4l1.4-1.5-2-3.4-1.9.5-2-.9-.5-2Z" /><circle cx="11.5" cy="12" r="3" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="m4 13 2.5-8h11l2.5 8v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V13Z" /><path d="M4 13h5l1.5 3h3l1.5-3h5" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4ZM4 12l8 4 8-4M4 16l8 4 8-4" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M15.5 5.5v-1A1.5 1.5 0 0 0 14 3H4.5A1.5 1.5 0 0 0 3 4.5V14a1.5 1.5 0 0 0 1.5 1.5h1" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 3-3 4 4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H10l2.5 3h6A1.5 1.5 0 0 1 20 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m0 0 6-6m-6 6-6-6" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><ellipse cx="12" cy="12" rx="3.5" ry="8" /><path d="M4 12h16" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4.5 10.5 9 15" /><path d="M5 10.5h9.5a5 5 0 0 1 0 10H11" /></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path class="solid" d="M16.4 12.8c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3.1-.8 1.4 0 1.8.8 3.1.8 1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.6-1-2.7-3.8ZM14.1 5.9c.6-.8 1.1-1.9 1-3-1 .1-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z" /></symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24"><path class="solid" d="M3.5 5.6 10.3 4.7v6.6H3.5Zm7.6-1 9.4-1.3v8h-9.4Zm-7.6 7.6h6.8v6.6l-6.8-.9Zm7.6 0h9.4v8.1l-9.4-1.3Z" /></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H4V7a1 1 0 0 1 1-1h4Z" /></symbol>
+    </svg>
+
+    <a class="skip" href="#main" data-i18n="nav.skip">跳到正文</a>
+
+    <header class="masthead" data-masthead>
+      <div class="masthead__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页">
+          <img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="28" height="28" />
+          <span>GravityPort</span>
+        </a>
+        <nav class="masthead__nav" id="site-nav" data-i18n-attr="aria-label:nav.label" aria-label="主导航">
+          <a href="../#context" data-i18n="nav.features">功能</a>
+          <a href="../#sources" data-i18n="nav.sources">来源</a>
+          <a href="../#organize" data-i18n="nav.demo">演示</a>
+          <a href="../privacy/" data-i18n="nav.privacy">隐私</a>
+          <a href="../#download" data-i18n="nav.download">下载</a>
+          <a href="./" aria-current="true" data-i18n="nav.guide">指南</a>
+          <button class="masthead__contact" type="button" data-community-open data-i18n="nav.contact">联系</button>
+        </nav>
+        <div class="masthead__tools">
+          <a class="lang" href="/en/guide/" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="切换到英文">
+            <span data-lang-option="zh">中</span><i aria-hidden="true">/</i><span data-lang-option="en">EN</span>
+          </a>
+          <a class="masthead__cta" href="../#download" data-i18n="nav.cta">下载</a>
+          <button class="masthead__menu" type="button" aria-controls="site-nav" aria-expanded="false" data-menu-toggle data-i18n-attr="aria-label:nav.menu" aria-label="打开导航">
+            <svg aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- SHEET: intro -->
+      <section class="sheet sheet--ink" id="top" aria-labelledby="gd-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro" data-print>
+              <h1 class="display" id="gd-title" data-i18n-html="gd.title">安装<br />浏览器扩展</h1>
+              <p class="intro__lede" data-i18n="gd.lede">浏览器扩展把 ChatGPT、Gemini、即梦等网页上生成的图片和视频收录进你电脑上的 GravityPort。扩展随 GravityPort 一起提供：从 App 的文件夹加载一次，之后跟随 App 自动更新，不需要另外下载。</p>
+            </div>
+            <div class="keys" data-print>
+              <h2 class="keys__label mono" data-i18n="gd.keys.label">开始之前</h2>
+              <ul class="keys__list"><li><strong data-i18n="gd.k1.title">GravityPort 桌面版</strong><span data-i18n="gd.k1.body">已安装并打开。还没有安装时，先在首页下载。</span></li><li><strong data-i18n="gd.k2.title">浏览器</strong><span data-i18n="gd.k2.body">Chrome 或 Microsoft Edge 等 Chromium 内核浏览器。不支持 Safari 和 Firefox。</span></li><li><strong data-i18n="gd.k3.title">账号和费用</strong><span data-i18n="gd.k3.body">不需要账号，免费。扩展只把收录的内容发给你电脑上的 GravityPort。</span></li><li><strong data-i18n="gd.k4.title">每个浏览器装一次</strong><span data-i18n="gd.k4.body">之后跟随 App 自动更新。换用其他浏览器时，在那个浏览器里同样加载一次。</span></li></ul>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 01 / 03</span><span class="mono">K FLOOD</span><span class="mono">WEB CAPTURE · GUIDE</span></p>
+      </section>
+
+      <!-- SHEET: steps -->
+      <section class="sheet sheet--stock" id="steps" aria-labelledby="gd-steps-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro intro--compact" data-print>
+              <h2 class="display" id="gd-steps-title" data-i18n="gd.steps.title">四步装好。</h2>
+            </div>
+            <ol class="gd-steps" data-print>
+                <li class="gd-step" id="step-1">
+                  <div class="gd-step__text">
+                    <span class="install__n mono">01</span>
+                    <div class="gd-step__copy">
+                      <h3 data-i18n="gd.s1.title">复制扩展文件夹位置</h3>
+                      <p data-i18n-html="gd.s1.body">打开 GravityPort，点左下角进入「设置」，切换到「连接」。在「浏览器扩展」卡片里点「复制位置」。</p>
+                      <p class="gd-note" data-i18n-html="gd.s1.note">点「在访达中显示」（Windows 上是「在文件资源管理器中显示」）可以直接打开这个文件夹。请不要移动或删除它：浏览器每次都从这里加载扩展，App 也在这里更新扩展。</p>
+                    </div>
+                  </div>
+                  <figure class="gd-fig">
+                    <div class="mock mock--app" role="img" aria-labelledby="gd-fig1">
+                      <p class="mock-card__head"><strong data-i18n="gd.m.ext">浏览器扩展</strong><span class="mock-dot" aria-hidden="true"></span><span class="mock-muted" data-i18n="gd.m1.state">未连接</span></p>
+                      <p class="mock-card__lead" data-i18n="gd.m1.lead">安装浏览器扩展（装一次，以后跟随 App 自动更新）：</p>
+                      <p data-i18n="gd.m1.step">1. 复制扩展文件夹位置</p>
+                      <p class="mock-path">…/browser-extension/chrome</p>
+                      <p class="mock-btns"><span class="mock-btn is-hit" data-i18n="gd.m1.copy">复制位置</span><span class="mock-btn" data-i18n="gd.m1.reveal">在访达中显示</span></p>
+                    </div>
+                    <figcaption class="gd-cap" id="gd-fig1" data-i18n="gd.m1.cap">GravityPort · 设置 → 连接</figcaption>
+                  </figure>
+                </li>
+                <li class="gd-step" id="step-2">
+                  <div class="gd-step__text">
+                    <span class="install__n mono">02</span>
+                    <div class="gd-step__copy">
+                      <h3 data-i18n="gd.s2.title">打开开发者模式</h3>
+                      <p data-i18n-html="gd.s2.body">在 Chrome 地址栏输入 <code>chrome://extensions</code> 并回车，打开页面右上角的「开发者模式」。</p>
+                      <p class="gd-note" data-i18n-html="gd.s2.note">Microsoft Edge：在地址栏输入 <code>edge://extensions</code>，打开「开发人员模式」。</p>
+                    </div>
+                  </div>
+                  <figure class="gd-fig">
+                    <div class="mock mock--light" role="img" aria-labelledby="gd-fig2">
+                      <p class="mock-url"><span class="mock-url__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url__field">chrome://extensions</span></p>
+                      <div class="mock-page">
+                        <p class="mock-row"><strong data-i18n="gd.m2.heading">扩展程序</strong><span class="mock-switch is-hit"><span data-i18n="gd.m2.dev">开发者模式</span><span class="mock-toggle is-on" aria-hidden="true"></span></span></p>
+                        <p class="mock-btns"><span class="mock-btn" data-i18n="gd.m2.load">加载已解压的扩展程序</span><span class="mock-btn" data-i18n="gd.m2.pack">打包扩展程序</span><span class="mock-btn" data-i18n="gd.m2.update">更新</span></p>
+                        <p class="mock-lines" aria-hidden="true"><i></i><i></i></p>
+                      </div>
+                    </div>
+                    <figcaption class="gd-cap" id="gd-fig2" data-i18n="gd.m2.cap">Chrome · 扩展程序</figcaption>
+                  </figure>
+                </li>
+                <li class="gd-step" id="step-3">
+                  <div class="gd-step__text">
+                    <span class="install__n mono">03</span>
+                    <div class="gd-step__copy">
+                      <h3 data-i18n="gd.s3.title">加载这个文件夹</h3>
+                      <p data-i18n-html="gd.s3.body">点左上角出现的「加载已解压的扩展程序」，在弹出的窗口里选中第 1 步的文件夹：</p>
+                      <ul class="gd-os"><li data-i18n-html="gd.s3.mac"><strong>Mac：</strong>按 / 键，粘贴位置并回车，再点「选择」。</li><li data-i18n-html="gd.s3.win"><strong>Windows：</strong>在窗口上方的地址栏粘贴位置并回车，再点「选择文件夹」。</li></ul>
+                      <p class="gd-note" data-i18n-html="gd.s3.note">选对的文件夹，第一层能直接看到 <code>manifest.json</code>、<code>background.js</code> 和 <code>options.html</code>。Edge 上这个按钮叫「加载解压缩的扩展」。</p>
+                    </div>
+                  </div>
+                  <figure class="gd-fig">
+                    <div class="mock mock--light" role="img" aria-labelledby="gd-fig3">
+                      <p class="mock-url"><span class="mock-url__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mock-url__field">chrome://extensions</span></p>
+                      <div class="mock-page">
+                        <p class="mock-btns"><span class="mock-btn is-hit" data-i18n="gd.m2.load">加载已解压的扩展程序</span><span class="mock-btn" data-i18n="gd.m2.pack">打包扩展程序</span><span class="mock-btn" data-i18n="gd.m2.update">更新</span></p>
+                        <div class="mock-picker">
+                          <p class="mock-picker__head" data-i18n="gd.m3.heading">选择扩展程序目录</p>
+                          <p class="mock-path">…/browser-extension/chrome</p>
+                          <ul class="mock-files"><li>manifest.json</li><li>background.js</li><li>options.html</li><li>…</li></ul>
+                          <p class="mock-btns mock-btns--end"><span class="mock-btn" data-i18n="gd.m3.cancel">取消</span><span class="mock-btn is-hit" data-i18n="gd.m3.select">选择</span></p>
+                        </div>
+                      </div>
+                    </div>
+                    <figcaption class="gd-cap" id="gd-fig3" data-i18n="gd.m3.cap">Chrome · 选择文件夹</figcaption>
+                  </figure>
+                </li>
+                <li class="gd-step" id="step-4">
+                  <div class="gd-step__text">
+                    <span class="install__n mono">04</span>
+                    <div class="gd-step__copy">
+                      <h3 data-i18n="gd.s4.title">连接 GravityPort，打开自动收录</h3>
+                      <p data-i18n-html="gd.s4.body">加载完成后，扩展会自动打开它的设置页。点「连接 GravityPort」，GravityPort 随即弹出确认窗口，点「允许连接」。连上后打开「自动收录」，再刷新已经打开的支持网站。</p>
+                      <p class="gd-note" data-i18n-html="gd.s4.note">确认窗口 2 分钟内有效。没有看到时，切换到 GravityPort 查看。</p>
+                    </div>
+                  </div>
+                  <figure class="gd-fig">
+                    <div class="gd-fig__pair" role="img" aria-labelledby="gd-fig4">
+                      <div class="mock mock--light mock--ext">
+                        <p class="mock-ext__title" data-i18n="gd.m4.page">GravityPort 浏览器扩展</p>
+                        <p class="mock-ext__state" data-i18n="gd.m4.state">还没有连接 GravityPort</p>
+                        <p class="mock-btns"><span class="mock-btn is-hit"><span class="mock-num" aria-hidden="true">1</span><span data-i18n="gd.m4.connect">连接 GravityPort</span></span></p>
+                        <p class="mock-row mock-row--rule"><span data-i18n="gd.m4.auto">自动收录</span><span class="mock-switch is-hit"><span class="mock-num" aria-hidden="true">3</span><span class="mock-toggle is-on" aria-hidden="true"></span></span></p>
+                      </div>
+                      <div class="mock mock--app mock--dialog">
+                        <p class="mock-dialog__title" data-i18n="gd.m4.dlg">允许这个浏览器扩展连接 GravityPort 吗？</p>
+                        <p data-i18n="gd.m4.dlgBody">允许后，这个扩展可以把网页上生成的图和视频存进素材库。</p>
+                        <p class="mock-muted" data-i18n="gd.m4.dlgSource">来自：GravityPort Web Capture</p>
+                        <p class="mock-btns mock-btns--end"><span class="mock-btn" data-i18n="gd.m4.deny">不允许</span><span class="mock-btn is-hit"><span class="mock-num" aria-hidden="true">2</span><span data-i18n="gd.m4.allow">允许连接</span></span></p>
+                      </div>
+                    </div>
+                    <figcaption class="gd-cap" id="gd-fig4" data-i18n="gd.m4.cap">扩展设置页 · GravityPort 确认窗口</figcaption>
+                  </figure>
+                </li>
+            </ol>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 02 / 03</span><span class="mono">K + 802 FLUO</span><span class="mono">STEPS 01–04</span></p>
+      </section>
+
+      <!-- SHEET: after -->
+      <section class="sheet sheet--ink" id="after" aria-labelledby="gd-after-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro intro--compact" data-print>
+              <h2 class="display" id="gd-after-title" data-i18n="gd.after.title">装好以后</h2>
+            </div>
+            <ul class="gd-after" data-print><li><h3 data-i18n="gd.a1.title">确认已经装好</h3><p data-i18n="gd.a1.body">GravityPort「设置 → 连接」的浏览器扩展卡片显示「已连接」和扩展版本号，并注明跟随 App 自动更新。在支持的网站生成图片后，新素材会出现在素材库里。</p></li><li><h3 data-i18n="gd.a2.title">跟随 App 自动更新</h3><p data-i18n="gd.a2.body">GravityPort 更新后，扩展会在一分钟内自动换成新版，不需要另外下载。请保持扩展启用、开发者模式开启。没有按时更新时，GravityPort 会在设置页提示，按提示在扩展管理页点扩展上的刷新按钮即可。</p></li><li><h3 data-i18n="gd.a3.title">固定到工具栏</h3><p data-i18n="gd.a3.body">点浏览器右上角的拼图图标，固定 GravityPort Web Capture。点它可以打开 GravityPort 面板或扩展设置页。</p></li><li><h3 data-i18n="gd.a4.title">从官网旧版换过来</h3><p data-i18n="gd.a4.body">以前从官网下载 ZIP 安装的扩展不会自动更新，GravityPort「设置 → 连接」会提示重新加载一次。不用先移除旧扩展，按上面第 1 到 3 步直接加载 App 的文件夹即可，等待收录的图片会保留。换好后，旧的扩展文件夹可以删除。</p></li></ul>
+            <h3 class="gd-faq__title" id="faq" data-i18n="gd.faq.title">遇到问题</h3>
+            <div class="faq" data-print>
+              <details><summary data-i18n="gd.q1">扩展设置页显示「没有找到 GravityPort」</summary><p data-i18n="gd.a1">先打开 GravityPort 桌面版。打开后回到扩展设置页，扩展会自动重新检查。</p></details>
+              <details><summary data-i18n="gd.q2">点了「连接 GravityPort」，没有看到确认窗口</summary><p data-i18n="gd.a2">切换到 GravityPort 查看，确认窗口 2 分钟内有效。刚点过「不允许」时，1 分钟后再试。</p></details>
+              <details><summary data-i18n="gd.q3">加载时提示找不到清单文件</summary><p data-i18n="gd.a3">选错了文件夹。要选第一层就能看到 manifest.json、background.js 和 options.html 的那个文件夹，也就是 GravityPort 里「复制位置」复制的位置。</p></details>
+              <details><summary data-i18n="gd.q4">显示「需要重新连接」</summary><p data-i18n="gd.a4">GravityPort 重装、重置或换了端口后，原来的连接会失效。在扩展设置页点「重新连接」即可，等待中的素材会保留。</p></details>
+              <details><summary data-i18n="gd.q5">打开了自动收录，网页上的图没有进素材库</summary><p data-i18n="gd.a5">刷新已经打开的支持网站后才会生效。图片支持 ChatGPT、Gemini、Flow、Google AI Studio、即梦、Midjourney 和 Lovart；视频支持 Flow、Google AI Studio、即梦和 Midjourney。也可以在网页上右键，手动保存到 GravityPort。</p></details>
+              <details><summary data-i18n="gd.q6">为什么要打开开发者模式</summary><p data-i18n="gd.a6">扩展没有上架浏览器的应用商店，从本机文件夹加载需要开发者模式。扩展只把收录的内容发给你电脑上的 GravityPort，不会上传到云端。</p></details>
+              <details><summary data-i18n="gd.q7">以上都试过了，还是不行</summary><p data-i18n="gd.a7">依次重启 GravityPort 和浏览器。仍然不行，在 App 的「设置 → 反馈」里告诉我们，或通过页脚的 WeChat 联系。</p></details>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 03 / 03</span><span class="mono">K FLOOD</span><span class="mono">CHECK · UPDATE · TROUBLESHOOT</span></p>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页"><img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="24" height="24" /><span>GravityPort</span></a>
+        <p class="colophon__line" data-i18n="footer.line">让每一次 AI 创作，有迹可循</p>
+      </div>
+      <nav class="colophon__links" data-i18n-attr="aria-label:footer.label" aria-label="页脚导航">
+        <a href="./" aria-current="page" data-i18n="footer.guide">安装扩展</a>
+        <a href="../privacy/" data-i18n="footer.privacy">隐私政策</a>
+        <button class="textlink" type="button" data-community-open data-i18n="footer.community">WeChat</button>
+      </nav>
+      <p class="colophon__slug mono"><span>© <span data-year>2026</span> GravityPort</span><span data-i18n="footer.local">素材只在你的电脑上</span></p>
+    </footer>
+
+    <dialog class="contact" data-community-dialog aria-labelledby="contact-title">
+      <div class="contact__trim">
+        <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+        <img class="contact__code" src="../assets/gravityport-wechat-qr.svg" alt="" width="488" height="488" loading="lazy" data-i18n-attr="alt:community.alt" />
+        <div class="contact__head">
+          <h2 id="contact-title" data-i18n="community.title">联系</h2>
+          <form method="dialog"><button class="contact__close" type="submit" aria-label="关闭" data-i18n-attr="aria-label:community.close"><svg aria-hidden="true"><use href="#i-close" /></svg></button></form>
+        </div>
+        <dl class="contact__rows">
+          <div class="contact__row">
+            <dt data-i18n="community.wechat">WeChat</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="TrueSeaAi" aria-label="复制微信号 TrueSeaAi" data-i18n-attr="aria-label:community.copyLabel">TrueSeaAi<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+          <div class="contact__row contact__row--links">
+            <dt class="sr-only" data-i18n="community.channels">社群</dt>
+            <dd><a href="https://discord.gg/rArXAShSkQ" target="_blank" rel="noreferrer">Discord<svg aria-hidden="true"><use href="#i-external" /></svg></a><a href="https://chat.whatsapp.com/DIC3kaMDQs6L43wD8LXpBa?mode=gi_t" target="_blank" rel="noreferrer">WhatsApp<svg aria-hidden="true"><use href="#i-external" /></svg></a></dd>
+          </div>
+          <div class="contact__row">
+            <dt data-i18n="community.mail">邮箱</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="fengseekling@gmail.com" aria-label="复制邮箱 fengseekling@gmail.com" data-i18n-attr="aria-label:community.copyMail">fengseekling@gmail.com<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
   </body>
 </html>

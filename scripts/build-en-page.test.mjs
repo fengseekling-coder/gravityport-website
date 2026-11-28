@@ -120,12 +120,14 @@ test("both home pages carry the hint bar, hidden, linking to the other page", ()
   }
 });
 
-test("the sitemap lists both home pages and leaves out the redirect pages", () => {
+test("the sitemap lists the home, privacy and guide pages and leaves out the demo", () => {
   const sitemap = read("sitemap.xml");
   assert.match(sitemap, new RegExp(`<loc>${SITE}/</loc>`));
   assert.match(sitemap, new RegExp(`<loc>${SITE}/en/</loc>`));
   assert.match(sitemap, new RegExp(`<loc>${SITE}/privacy/</loc>`));
-  assert.doesNotMatch(sitemap, /\/guide\/|\/demo\//);
+  assert.match(sitemap, new RegExp(`<loc>${SITE}/guide/</loc>`));
+  assert.match(sitemap, new RegExp(`<loc>${SITE}/en/guide/</loc>`));
+  assert.doesNotMatch(sitemap, /\/demo\//);
 });
 
 test("the static English page carries the English copy for each i18n mechanism", () => {

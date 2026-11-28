@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { buildEnglishPage, buildEnglishPrivacyPage, loadPrivacyStrings, loadStrings } from "./build-en-page.mjs";
+import { buildEnglishGuidePage, buildEnglishPage, buildEnglishPrivacyPage, loadGuideStrings, loadPrivacyStrings, loadStrings } from "./build-en-page.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(repoRoot, path), "utf8");
@@ -12,10 +12,13 @@ const GITHUB = "https://github.com/fengseekling-coder/gravityport";
 
 const strings = loadStrings(read("site/strings.js"));
 const privacyStrings = loadPrivacyStrings(read("site/privacy-strings.js"), strings);
+const guideStrings = loadGuideStrings(read("site/guide-strings.js"), strings);
 const zhHome = read("index.html");
 const enHome = read("en/index.html");
 const zhPrivacy = read("privacy/index.html");
 const enPrivacy = read("en/privacy/index.html");
+const zhGuide = read("guide/index.html");
+const enGuide = read("en/guide/index.html");
 
 function jsonLdBlocks(html) {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -93,7 +96,7 @@ test("the English home page is regenerated from the same JSON-LD swap the build 
 // The public pages run under the site CSP (script-src 'self', no unsafe-inline). admin/,
 // browser-extension/ and domain-changed.html are separate deliverables with their own serving
 // setup and predate this rule; they are not part of the site pages.
-const PUBLIC_PAGES = ["index.html", "en/index.html", "privacy/index.html", "en/privacy/index.html", "guide/index.html", "demo/index.html"];
+const PUBLIC_PAGES = ["index.html", "en/index.html", "privacy/index.html", "en/privacy/index.html", "guide/index.html", "en/guide/index.html", "demo/index.html"];
 
 test("the public pages carry no inline scripts or styles beyond JSON-LD data blocks", () => {
   for (const page of PUBLIC_PAGES) {
@@ -118,9 +121,12 @@ test("the English privacy page declares English with its own canonical and site 
   assert.match(enPrivacy, /src="..\/..\/site\/press\.js/);
   assert.match(enPrivacy, /href="..\/..\/assets\//);
   // Links to the home page go to the English home, not the Chinese one.
-  assert.equal((enPrivacy.match(/href="\/en\/#/g) || []).length, 7);
+  assert.equal((enPrivacy.match(/href="\/en\/#/g) || []).length, 5);
   assert.equal((enPrivacy.match(/href="\/en\/"/g) || []).length, 2);
   assert.doesNotMatch(enPrivacy, /href="\.\.\/[#"]/);
+  // Guide and Install the extension lead to the English guide.
+  assert.equal((enPrivacy.match(/href="\/en\/guide\/"/g) || []).length, 2);
+  assert.doesNotMatch(enPrivacy, /href="(?:\.\.\/)+guide\//);
 });
 
 test("the two privacy pages cross-link with hreflang and the sitemap lists both", () => {
@@ -162,12 +168,14 @@ test("the English privacy page keeps no Chinese beyond the language toggle", () 
   }
 });
 
-test("the language toggle is a real link on all four pages", () => {
+test("the language toggle is a real link on all six pages", () => {
   const expected = {
     "index.html": "/en/",
     "en/index.html": "/",
     "privacy/index.html": "/en/privacy/",
     "en/privacy/index.html": "/privacy/",
+    "guide/index.html": "/en/guide/",
+    "en/guide/index.html": "/guide/",
   };
   for (const [page, href] of Object.entries(expected)) {
     const html = read(page);
@@ -198,4 +206,81 @@ test("the Windows download line matches the strings and what the runtime shows",
 test("the English home page links the privacy pages inside /en/", () => {
   assert.match(enHome, /href="privacy\/"/);
   assert.doesNotMatch(enHome, /href="\.\.\/privacy\//, "the English home must not link the Chinese privacy page");
+});
+
+// ---- The extension install guide (/guide/, /en/guide/) ----
+// The browser extension ships with the App only (2026-11-28); this page is its install guide.
+
+test("en/guide/index.html is up to date with guide/index.html and the guide strings", () => {
+  assert.equal(enGuide, buildEnglishGuidePage(zhGuide, guideStrings), "run: node scripts/build-en-page.mjs");
+});
+
+test("the guide pages share one set of keys, and the Chinese fallback text equals the zh strings", () => {
+  const zhKeys = Object.keys(guideStrings.zh).filter((key) => key.startsWith("gd."));
+  const enKeys = Object.keys(guideStrings.en).filter((key) => key.startsWith("gd."));
+  assert.deepEqual(enKeys.sort(), zhKeys.sort(), "every guide key has both languages");
+  for (const m of zhGuide.matchAll(/<(\w+)[^>]*\sdata-i18n="(gd\.[^"]+)"[^>]*>([^<]*)<\/\1>/g)) {
+    const text = m[3].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    assert.equal(text, guideStrings.zh[m[2]], `${m[2]}: the HTML fallback matches the zh string`);
+  }
+});
+
+test("the English guide page declares English with its own canonical and site files two levels up", () => {
+  assert.match(enGuide, /<html lang="en" class="no-js">/);
+  assert.equal(enGuide.match(/<title data-i18n="gd\.meta\.title">([^<]*)<\/title>/)[1], guideStrings.en["gd.meta.title"]);
+  assert.match(enGuide, new RegExp(`<link rel="canonical" href="${SITE}/en/guide/" />`));
+  assert.doesNotMatch(enGuide, /data-page-lang/, "the guide pages switch in place and never auto-redirect");
+  assert.match(enGuide, /src="..\/..\/site\/guide-strings\.js/);
+  assert.match(enGuide, /href="..\/..\/site\/press\.css/);
+  assert.equal((enGuide.match(/href="\/en\/#/g) || []).length, 5);
+  assert.equal((enGuide.match(/href="\/en\/"/g) || []).length, 2);
+  assert.equal((enGuide.match(/href="\/en\/privacy\/"/g) || []).length, 2);
+  assert.doesNotMatch(enGuide, /href="\.\.\/[#"]/);
+});
+
+test("the two guide pages cross-link with hreflang and the sitemap lists both", () => {
+  const expected = [
+    ["zh-CN", `${SITE}/guide/`],
+    ["en", `${SITE}/en/guide/`],
+    ["x-default", `${SITE}/en/guide/`],
+  ];
+  for (const [name, page] of [["zh", zhGuide], ["en", enGuide]]) {
+    const canonical = page.match(/<link rel="canonical" href="([^"]*)" \/>/)[1];
+    const alternates = [...page.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)" \/>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(alternates, expected, `${name}: guide hreflang mesh`);
+    const self = expected.find(([lang]) => (name === "en" ? lang === "en" : lang === "zh-CN"));
+    assert.equal(canonical, self[1], `${name}: canonical is its own URL`);
+    assert.doesNotMatch(page, /name="robots" content="noindex"/, `${name}: the guide is indexable`);
+  }
+  const sitemap = read("sitemap.xml");
+  const guideEntries = [...sitemap.matchAll(/<url>\s*<loc>([^<]*guide\/)<\/loc>([\s\S]*?)<\/url>/g)];
+  assert.deepEqual(guideEntries.map((m) => m[1]), [`${SITE}/guide/`, `${SITE}/en/guide/`], "sitemap lists both guide pages");
+  for (const entry of guideEntries) {
+    const alternates = [...entry[2].matchAll(/<xhtml:link rel="alternate" hreflang="([^"]*)" href="([^"]*)" \/>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(alternates, expected, "sitemap alternates match the HTML tags");
+  }
+});
+
+test("the English guide page keeps no Chinese beyond the language toggle", () => {
+  const body = enGuide.slice(enGuide.indexOf("<body"), enGuide.indexOf("</body>"));
+  const rest = body.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").split('<span data-lang-option="zh">中</span>').join("");
+  const leftover = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/.exec(rest);
+  if (leftover) {
+    const at = leftover.index;
+    assert.fail(`unexpected CJK character ${rest[at]} remains: …${rest.slice(Math.max(0, at - 60), at + 60).replace(/\s+/g, " ")}…`);
+  }
+});
+
+test("every way to the extension install instructions leads to the guide page", () => {
+  // Home: nav Guide, the download card, the first-run line, the install sheet and the footer.
+  assert.equal((zhHome.match(/href="\.\/guide\/"/g) || []).length, 5);
+  assert.equal((enHome.match(/href="guide\/"/g) || []).length, 5);
+  assert.doesNotMatch(zhHome, /href="#install"/, "nothing on the home page still jumps to the install sheet");
+  assert.doesNotMatch(enHome, /href="\.\.\/guide\//, "the English home must not link the Chinese guide");
+  for (const [name, page] of [["privacy", zhPrivacy], ["guide", zhGuide]]) {
+    assert.doesNotMatch(page, /href="\.\.\/#install"/, `${name}: nav and footer lead to the guide page`);
+  }
+  // The download card links the guide instead of a package.
+  assert.match(zhHome, /<a class="btn-line" href="\.\/guide\/">/);
+  assert.doesNotMatch(zhHome, /data-download="extension"/);
 });

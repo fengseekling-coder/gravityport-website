@@ -26,4 +26,6 @@ GravityPort doesn't generate images. It collects them, automatically, from the t
 - [首页（中文）](https://gravityport.azhuilab.com/): the same page in Chinese
 - [Privacy (English)](https://gravityport.azhuilab.com/en/privacy/): what the desktop app and the extension read, store and send, and how to turn things off
 - [隐私政策（中文）](https://gravityport.azhuilab.com/privacy/)
+- [Install the browser extension (English)](https://gravityport.azhuilab.com/en/guide/): load the extension once from the App's folder; picking the folder on Mac and Windows, Edge, moving from an older install, troubleshooting
+- [安装浏览器扩展（中文）](https://gravityport.azhuilab.com/guide/)
 - [Source code on GitHub](https://github.com/fengseekling-coder/gravityport)

@@ -40,16 +40,16 @@ window.MOSA_SITE_CONFIG = Object.freeze({
 
 - `index.html`：官网首页（12 张「印张」，演示和扩展安装步骤都在首页）
 - `site/press.css`、`site/press.js`：全站共用的样式和脚本
-- `site/strings.js`、`site/privacy-strings.js`：中英文文案
+- `site/strings.js`、`site/privacy-strings.js`、`site/guide-strings.js`：中英文文案
 - `assets/work/`：页面用到的作者本人作品（`work.js` 是它们的来源信息）
 - `assets/fonts/`：自托管字体；改了大标题或手写批注后运行 `python3 -I scripts/fetch-site-fonts.py`
 - `privacy/`：隐私政策
+- `guide/`：浏览器扩展安装教程（每一步配示意图；扩展只随 App 提供，这是它唯一的安装说明）
 - `site-config.js`：版本号与下载地址
-- `guide/`、`demo/`：旧地址，自动跳到首页对应的那一屏
+- `demo/`：旧地址，自动跳到首页对应的那一屏
 - `robots.txt` / `sitemap.xml`：搜索引擎抓取与站点地图
 - `releases/gravityport/latest.json`：桌面版本、校验值和平台包清单
-- `browser-extension/`：浏览器扩展当前版本的源码快照和发布说明
-- `downloads/`：正式安装包/扩展包放置位置，不属于主应用目录
+- `browser-extension/`：浏览器扩展的发布说明（扩展只随 App 提供）
 - `scripts/`：桌面包校验、上传和自动监控脚本
 - `ops/`：macOS `launchd` 监控模板
 
