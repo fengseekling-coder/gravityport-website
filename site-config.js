@@ -30,9 +30,4 @@ window.MOSA_SITE_CONFIG = Object.freeze({
     url: "./downloads/GravityPort-win32-x64-0.3.18.exe",
     label: "下载 Windows 包",
   },
-  extension: {
-    version: "v0.15.52",
-    url: "./downloads/GravityPort-Web-Capture-0.15.52.zip",
-    label: "浏览器包下载",
-  },
 });

@@ -52,9 +52,9 @@ npx wrangler deploy
 - 新版本必须带发版说明：`MOSA_RELEASE_NOTES_ZH` 和 `MOSA_RELEASE_NOTES_EN` 都要有内容，缺一个就直接失败。同版本重跑是空操作，降级会被跳过。
 - 只校验不上传：`scripts/publish-desktop-release.sh --dry-run`。
 
-发布顺序：先把安装包传到 R2 并核对大小，再确认清单里引用的文件都已存在，然后把旧清单备份到 `releases/gravityport/history/`，最后替换 `releases/gravityport/latest.json`。R2 上只保留最新四个完整的桌面版本，扩展包和不成对的文件不会被清理。
+发布顺序：先把安装包传到 R2 并核对大小，再确认清单里引用的文件都已存在，然后把旧清单备份到 `releases/gravityport/history/`，最后替换 `releases/gravityport/latest.json`。R2 上只保留最新四个完整的桌面版本，旧扩展包和不成对的文件不会被清理。
 
-官网侧的版本号（`site-config.js` 三段兜底下载、两个首页的 site-config 缓存号、扩展说明里的示例文件名）用一条命令改齐并重建英文页：`node scripts/site-release-prepare.mjs --app <版本> [--extension <版本>] [--tag <YYYYMMDD>]`；合并前用 `node scripts/site-release-prepare.mjs --check` 核对一致性，测试也会查这条。
+官网侧的版本号（`site-config.js` 三段兜底下载、两个首页的 site-config 缓存号）用一条命令改齐并重建英文页：`node scripts/site-release-prepare.mjs --app <版本> [--tag <YYYYMMDD>]`；合并前用 `node scripts/site-release-prepare.mjs --check` 核对一致性，测试也会查这条。
 
 ### Intel（x64）Mac 包怎么发
 
@@ -68,7 +68,7 @@ Intel 包是可选的，但一旦这个版本决定带 Intel 包，两个文件�
 - 清理：一个版本的 Intel 文件跟着这个版本一起保留、一起清理；当前版本的 Intel 文件不会被清。
 - 只有 Intel 包、没有苹果芯片包：报错退出，不会发布。
 
-浏览器扩展包（`downloads/GravityPort-Web-Capture-*.zip`）随仓库提交。Actions 的 “Sync extension packages to R2” 步骤把它们同步到 R2，只增不删。
+浏览器扩展只随 App 提供（2026-11-28 起），官网不再放扩展包，仓库也不再有 `downloads/` 目录。此前同步到 R2 的旧扩展包留在 R2 上，旧链接仍可访问。
 
 ## 5. 统计和反馈
 

@@ -1,37 +1,35 @@
 #!/usr/bin/env node
 // One command for the release-time version edits of the site. Releasing used to
-// require hand-editing five places (the three download fallbacks in site-config.js,
-// the site-config cache tag on both home pages, and the example filename in the
-// extension README, then rebuilding en/index.html); one missed edit sent visitors
-// to an old installer or a stale cached config. This script rewrites all of them,
+// require hand-editing several places (the three download fallbacks in site-config.js
+// and the site-config cache tag on both home pages, then rebuilding en/index.html);
+// one missed edit sent visitors to an old installer or a stale cached config. This script rewrites all of them,
 // rebuilds en/index.html with the real builder, and --check verifies the alignment
 // so a hand edit that missed a place turns the website tests red.
 //
-//   node scripts/site-release-prepare.mjs --app 0.3.16 [--extension 0.15.50] [--tag 20261120]
+//   node scripts/site-release-prepare.mjs --app 0.3.16 [--tag 20261120]
 //   node scripts/site-release-prepare.mjs --check
 //
 // Versions are bare (no "v" prefix); site-config.js keeps its "v" prefix on the
 // version fields. --tag defaults to today's date in US Pacific time and must be
-// <YYYYMMDD>. Installer files (dmg/exe) live in R2 and are not checked; the
-// extension zip lives in downloads/ and must exist before --extension is applied.
+// <YYYYMMDD>. Installer files (dmg/exe) live in R2 and are not checked. The browser
+// extension ships inside the App only (2026-11-28): the site carries no extension
+// version or package, and --extension is refused.
 // Nothing is written until every position has been located and every validation
 // has passed, so a rejected run leaves the tree untouched. Re-running with the
 // same arguments produces the same bytes.
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareReleaseVersions, parseReleaseVersion } from "./release-version.mjs";
 import { buildEnglishPage, loadStrings } from "./build-en-page.mjs";
 
 const APP_SECTIONS = ["mac", "macIntel", "windows"];
-const EXTENSION_SECTION = "extension";
 // Anchored filename shapes: the url must be exactly this shape for the version
 // inside it to be comparable with the section's version field.
 const URL_SHAPES = {
   mac: [".\/downloads\/GravityPort-darwin-arm64-", ".dmg"],
   macIntel: [".\/downloads\/GravityPort-darwin-x64-", ".dmg"],
   windows: [".\/downloads\/GravityPort-win32-x64-", ".exe"],
-  extension: [".\/downloads\/GravityPort-Web-Capture-", ".zip"],
 };
 
 export class SiteReleaseError extends Error {}
@@ -39,10 +37,6 @@ export class UsageError extends Error {}
 
 export function bareVersion(version) {
   return String(version ?? "").replace(/^v/, "");
-}
-
-function zipName(bareExtension) {
-  return `GravityPort-Web-Capture-${bareExtension}.zip`;
 }
 
 /** Today's date (YYYYMMDD) in US Pacific time, the convention for cache tags. */
@@ -61,13 +55,13 @@ export function pacificTodayTag() {
 }
 
 /**
- * Parses the four config sections out of site-config.js text. Each section is
+ * Parses the three App config sections out of site-config.js text. Each section is
  * `{ version: "...", url: "...", ... }` indented two spaces; a missing section
  * or field is null so callers can report the exact position that broke.
  */
 export function readSiteConfigState(text) {
   const state = {};
-  for (const name of [...APP_SECTIONS, EXTENSION_SECTION]) {
+  for (const name of APP_SECTIONS) {
     const block = new RegExp(`(?:^|\\n)  ${name}: \\{\\n([\\s\\S]*?)\\n  \\},`).exec(text);
     if (!block) {
       state[name] = null;
@@ -120,29 +114,15 @@ function replaceCacheTag(html, file, newTag, changes) {
   return html.replace(full, `src="${prefix}site-config.js?v=${newTag}"`);
 }
 
-function replaceReadmeExample(text, oldBare, newBare, changes) {
-  const find = `downloads/${zipName(oldBare)}`;
-  const replaceWith = `downloads/${zipName(newBare)}`;
-  const hits = text.split(find).length - 1;
-  if (hits !== 1) {
-    throw new SiteReleaseError(`browser-extension/README.md: 示例文件名 ${find} 预期恰好 1 处，找到 ${hits} 处`);
-  }
-  changes.push({ file: "browser-extension/README.md", label: "示例文件名", from: find, to: replaceWith });
-  return text.replace(find, replaceWith);
-}
-
 /**
  * Validates formats, locates and rewrites every position, then writes all files
  * together. Throws SiteReleaseError (before any write) when a version format is
- * wrong, the new App version is lower than the current one, the extension zip is
- * missing, or any position cannot be found.
+ * wrong, the new App version is lower than the current one, or any position
+ * cannot be found.
  */
-export function prepareSiteRelease({ root, app, extension, tag }) {
+export function prepareSiteRelease({ root, app, tag }) {
   if (!parseReleaseVersion(app)) {
     throw new SiteReleaseError(`--app 版本号格式不对：${JSON.stringify(app)}（要 X.Y.Z 或 X.Y.Z-后缀，不带 v）`);
-  }
-  if (extension !== undefined && !parseReleaseVersion(extension)) {
-    throw new SiteReleaseError(`--extension 版本号格式不对：${JSON.stringify(extension)}（要 X.Y.Z 或 X.Y.Z-后缀，不带 v）`);
   }
   if (tag !== undefined && !/^\d{8}$/.test(tag)) {
     throw new SiteReleaseError(`--tag 格式不对：${JSON.stringify(tag)}（要 YYYYMMDD 八位数字）`);
@@ -150,7 +130,7 @@ export function prepareSiteRelease({ root, app, extension, tag }) {
 
   const siteConfigText = readText(root, "site-config.js");
   const state = readSiteConfigState(siteConfigText);
-  for (const name of extension === undefined ? APP_SECTIONS : [...APP_SECTIONS, EXTENSION_SECTION]) {
+  for (const name of APP_SECTIONS) {
     const section = state[name];
     if (!section || section.version === null || section.url === null) {
       throw new SiteReleaseError(`site-config.js: 找不到 ${name} 段的 version 或 url`);
@@ -168,29 +148,12 @@ export function prepareSiteRelease({ root, app, extension, tag }) {
   if (comparison < 0) {
     throw new SiteReleaseError(`拒绝降级：site-config.js 当前 App 版本 ${currentApp}，新版本 ${app} 更低（相等允许，用于重跑）`);
   }
-  if (extension !== undefined) {
-    const currentExtension = bareVersion(state.extension.version);
-    let extensionComparison;
-    try {
-      extensionComparison = compareReleaseVersions(extension, currentExtension);
-    } catch (error) {
-      throw new SiteReleaseError(`site-config.js 的 extension.version（${state.extension.version}）解析不了：${error.message}`);
-    }
-    if (extensionComparison < 0) {
-      throw new SiteReleaseError(`拒绝降级：site-config.js 当前扩展版本 ${currentExtension}，新版本 ${extension} 更低（相等允许，用于重跑）`);
-    }
-  }
-
-  if (extension !== undefined && !existsSync(join(root, "downloads", zipName(extension)))) {
-    throw new SiteReleaseError(`找不到 downloads/${zipName(extension)}：扩展 zip 在仓库 downloads/ 里，要随仓库提交后才发版`);
-  }
-
   const dateTag = tag === undefined ? pacificTodayTag() : tag;
   const newTag = `${dateTag}-rel-${app}`;
   const changes = [];
   const wroteFiles = [];
 
-  // 1. site-config.js: three App sections, plus the extension section when given.
+  // 1. site-config.js: the three App sections.
   let newSiteConfig = siteConfigText;
   for (const name of APP_SECTIONS) {
     newSiteConfig = replaceInSection(
@@ -216,31 +179,6 @@ export function prepareSiteRelease({ root, app, extension, tag }) {
       changes
     );
   }
-  if (extension !== undefined) {
-    newSiteConfig = replaceInSection(
-      newSiteConfig,
-      EXTENSION_SECTION,
-      [
-        {
-          label: "version",
-          find: `    version: "${state.extension.version}",`,
-          replaceWith: `    version: "v${extension}",`,
-          from: state.extension.version,
-          to: `v${extension}`,
-        },
-        {
-          label: "url",
-          find: `    url: "${state.extension.url}",`,
-          replaceWith: `    url: "${URL_SHAPES.extension[0]}${extension}${URL_SHAPES.extension[1]}",`,
-          from: state.extension.url,
-          to: `${URL_SHAPES.extension[0]}${extension}${URL_SHAPES.extension[1]}`,
-        },
-      ],
-      "site-config.js",
-      changes
-    );
-  }
-
   // 2. Both home pages: the site-config cache tag. en/index.html is rebuilt from
   //    the new index.html with the real builder, so its tag rides along; the old
   //    en page must still carry the tag position or the tree is in a state the
@@ -260,29 +198,18 @@ export function prepareSiteRelease({ root, app, extension, tag }) {
     throw new SiteReleaseError(`重建出的 en/index.html 里没有缓存号 ${newTag}`);
   }
 
-  // 3. Extension README example filename, only when the extension moves.
-  let newReadme = null;
-  if (extension !== undefined) {
-    newReadme = replaceReadmeExample(readText(root, "browser-extension/README.md"), bareVersion(state.extension.version), extension, changes);
-  }
-
   writeFileSync(join(root, "site-config.js"), newSiteConfig);
   writeFileSync(join(root, "index.html"), newIndexHtml);
   mkdirSync(join(root, "en"), { recursive: true });
   writeFileSync(join(root, "en", "index.html"), newEnIndexHtml);
   wroteFiles.push("site-config.js", "index.html", "en/index.html");
-  if (newReadme !== null) {
-    writeFileSync(join(root, "browser-extension", "README.md"), newReadme);
-    wroteFiles.push("browser-extension/README.md");
-  }
   return { changes, wroteFiles };
 }
 
 /**
  * Read-only consistency check: the three App sections agree with each other and
- * with the versions inside their urls; the extension version agrees with its url
- * and the zip exists; both home pages carry the same cache tag ending in
- * -rel-<App version>; the README example filename carries the extension version.
+ * with the versions inside their urls; both home pages carry the same cache tag
+ * ending in -rel-<App version>.
  * Returns { problems: [{ file, message }] }; empty means consistent.
  */
 export function checkSiteConsistency({ root }) {
@@ -324,20 +251,6 @@ export function checkSiteConsistency({ root }) {
       }
     }
 
-    const extension = state[EXTENSION_SECTION];
-    let extBare = null;
-    if (!extension || extension.version === null || extension.url === null) {
-      add("site-config.js", "extension 段缺 version 或 url");
-    } else {
-      extBare = bareVersion(extension.version);
-      const urlVersion = urlVersionOf(EXTENSION_SECTION, extension.url);
-      if (urlVersion === null) add("site-config.js", `extension.url 不是预期文件名格式：${extension.url}`);
-      else if (urlVersion !== extBare) add("site-config.js", `extension.url 里的版本（${urlVersion}）和 version（${extBare}）不一致`);
-      if (parseReleaseVersion(extBare) && !existsSync(join(root, "downloads", zipName(extBare)))) {
-        add("downloads", `找不到 downloads/${zipName(extBare)}：扩展 zip 要随仓库提交`);
-      }
-    }
-
     // Both home pages: same cache tag, ending in -rel-<App version>.
     const tags = {};
     for (const file of ["index.html", "en/index.html"]) {
@@ -357,26 +270,13 @@ export function checkSiteConsistency({ root }) {
         add("index.html", `缓存号（${tags["index.html"]}）不以 -rel-${appVersion} 结尾`);
       }
     }
-
-    // README: every concrete versioned zip example must carry the extension version.
-    try {
-      const readme = readFileSync(join(root, "browser-extension", "README.md"), "utf8");
-      if (extBare !== null) {
-        const names = [...readme.matchAll(/GravityPort-Web-Capture-(\d[\w.+-]*)\.zip/g)].map((match) => match[1]);
-        if (names.length === 0) add("browser-extension/README.md", "没有具体版本号的扩展包示例文件名");
-        const wrong = [...new Set(names.filter((name) => name !== extBare))];
-        if (wrong.length > 0) add("browser-extension/README.md", `示例文件名版本（${wrong.join("、")}）和扩展版本（${extBare}）不一致`);
-      }
-    } catch (error) {
-      add("browser-extension/README.md", `读不了：${error.message}`);
-    }
   }
 
   return { problems };
 }
 
 export function parsePrepareArgs(argv) {
-  const options = { app: undefined, extension: undefined, tag: undefined, root: undefined, check: false };
+  const options = { app: undefined, tag: undefined, root: undefined, check: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const takeValue = (flag) => {
@@ -385,14 +285,14 @@ export function parsePrepareArgs(argv) {
       return argv[index];
     };
     if (arg === "--app") options.app = takeValue(arg);
-    else if (arg === "--extension") options.extension = takeValue(arg);
+    else if (arg === "--extension") throw new UsageError("--extension 已取消：浏览器扩展只随 App 提供，官网不再放扩展包");
     else if (arg === "--tag") options.tag = takeValue(arg);
     else if (arg === "--root") options.root = takeValue(arg);
     else if (arg === "--check") options.check = true;
     else throw new UsageError(`不认识的参数：${arg}（用法见 scripts/site-release-prepare.mjs 头部注释）`);
   }
-  if (options.check && (options.app !== undefined || options.extension !== undefined || options.tag !== undefined)) {
-    throw new UsageError("--check 只核对一致性，不和 --app/--extension/--tag 一起用");
+  if (options.check && (options.app !== undefined || options.tag !== undefined)) {
+    throw new UsageError("--check 只核对一致性，不和 --app/--tag 一起用");
   }
   if (!options.check && options.app === undefined) {
     throw new UsageError("要么给 --app <版本> 改齐发版，要么用 --check 核对一致性");
@@ -416,7 +316,7 @@ export function main(argv) {
       console.error(`site release check 不通过：${problems.length} 处不一致`);
       return 1;
     }
-    console.log("site release check 通过：下载版本、缓存号和扩展说明一致。");
+    console.log("site release check 通过：下载版本和缓存号一致。");
     return 0;
   }
   try {

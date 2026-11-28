@@ -31,11 +31,6 @@ window.MOSA_SITE_CONFIG = Object.freeze({
     url: "",
     label: "下载 Windows 包",
   },
-  extension: {
-    version: "v0.15.38",
-    url: "./downloads/GravityPort-Web-Capture-0.15.38.zip",
-    label: "浏览器包下载",
-  },
 });
 ```
 
@@ -102,4 +97,4 @@ git push origin <分支名>
 
 仓库 Actions 需要两个 Secrets：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。令牌只保存在 GitHub Secrets，不放入仓库。
 
-正式包按以下约定保存：`downloads/GravityPort-Web-Capture-版本.zip`、`downloads/GravityPort-darwin-arm64-版本.dmg`、`downloads/GravityPort-win32-x64-版本.zip`，带安装程序的版本还有 `downloads/GravityPort-win32-x64-版本.exe`。浏览器扩展 ZIP 可以提交并由 Actions 同步；桌面 DMG/ZIP 由本机监控程序直接发布。R2 上只保留最新四组完整的桌面包，旧包不出现在官网页面。
+正式包按以下约定保存：`downloads/GravityPort-darwin-arm64-版本.dmg`、`downloads/GravityPort-win32-x64-版本.zip`，带安装程序的版本还有 `downloads/GravityPort-win32-x64-版本.exe`。R2 上只保留最新四组完整的桌面包，旧包不出现在官网页面。浏览器扩展只随 App 提供（2026-11-28 起），官网不再放扩展包。
