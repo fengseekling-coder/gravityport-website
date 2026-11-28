@@ -103,7 +103,7 @@
               <h1 class="display" id="pp-title" data-i18n="pp.title">隐私政策</h1>
               <div class="pp-intro">
                 <p class="intro__lede" data-i18n="pp.lede">GravityPort 是本地素材库：没有账号，没有云端，素材库只在你的电脑上。这一页写清楚它读什么、存什么、什么时候联网。</p>
-                <p class="pp-updated mono" data-i18n="pp.updated">最后更新 2026-11-07</p>
+                <p class="pp-updated mono" data-i18n="pp.updated">最后更新 2026-11-28</p>
               </div>
             </div>
             <div class="keys" data-print>
@@ -140,7 +140,7 @@
               </section>
               <section class="policy__sec" id="ext" aria-labelledby="ext-title">
                 <h2 id="ext-title" data-i18n="pp.ext.title">浏览器扩展</h2>
-                <div class="policy__body" data-i18n-html="pp.ext.body"><ul><li>只在 ChatGPT、Gemini、Flow、Google AI Studio、即梦、Midjourney 的页面上运行。</li><li>新装时自动收录默认关闭，并打开设置页，让你看完说明再决定；也可以用右键菜单手动保存。</li><li>ChatGPT：图片、对应的 Prompt 和你说的话、这一轮上传的参考图、对话和消息编号、这张图是第几轮（只有编号和序号，不含对话正文），以及对话标题（用来给堆叠起名）。</li><li>Gemini、Flow、Google AI Studio：图片，加上页面上能可靠对上的那一句提问或那张 Prompt 卡片，标为「未核实」。不读输入框、隐藏内容和模型思考。</li><li>即梦：图和视频，加上页面上显示的 Prompt 和模型名，标为「未核实」。在即梦网站上删除作品时，可以把 GravityPort 里对应的素材一起移进回收站：只把那条作品的编号发给你电脑上的 GravityPort，请求头、Cookie 和请求里的其他内容都不读；整理过（收藏、评分、分组或加过标签）的素材不动，回收站里的东西 90 天后自动永久删除。这个同步可以在「设置 → 连接 → 浏览器扩展」里关掉。</li><li>Midjourney：图片、视频和图卡上显示的 Prompt，标为「未核实」。</li><li>收到的内容只发给你电脑上的 GravityPort（<code>127.0.0.1</code> / <code>localhost</code>），不发给任何服务器。</li><li>本机地址、配对 Token、自动收录开关和待重试队列存在 <code>chrome.storage.local</code>，不随 Google 账号同步；等待重试的媒体暂存在扩展本地，送达或过期后删除。</li><li>不读取、不保存账号密码、Cookie 和 API Key，也不读取 ChatGPT 的授权请求头。但下载原图时，请求由浏览器发出，浏览器会照常带上那个网站自己的 Cookie——和你直接在网页上打开这张图一样；扩展不读取、不保存这些 Cookie。唯一用到 ChatGPT 登录的地方见下一节。</li><li>权限有四个：<code>storage</code> 存本机地址、配对 Token、自动收录开关和待重试队列；<code>contextMenus</code> 提供右键里「保存图片到 GravityPort」「保存视频到 GravityPort」两个菜单项；<code>alarms</code> 定时重试没送达的收录；<code>unlimitedStorage</code> 在 GravityPort 没开时暂存已拿到的图和视频，总量上限 512 MB。此外就是上面这些站点、它们的图片和视频域名、本机地址。不运行远程代码。</li></ul></div>
+                <div class="policy__body" data-i18n-html="pp.ext.body"><ul><li>只在 ChatGPT、Gemini、Flow、Google AI Studio、即梦、Midjourney 的页面上运行。</li><li>新装时自动收录默认关闭，并打开设置页，让你看完说明再决定；也可以用右键菜单手动保存。</li><li>ChatGPT：图片、对应的 Prompt 和你说的话、这一轮上传的参考图、对话和消息编号、这张图是第几轮（只有编号和序号，不含对话正文），以及对话标题（用来给堆叠起名）。</li><li>Gemini、Flow、Google AI Studio：图片，加上页面上能可靠对上的那一句提问或那张 Prompt 卡片，标为「未核实」。不读输入框、隐藏内容和模型思考。</li><li>即梦：图和视频，加上页面上显示的 Prompt 和模型名，标为「未核实」。扩展 0.15.52 及更早的版本会在你删除即梦作品时，只把该作品的编号发给你电脑上的 GravityPort，用于把对应素材移进回收站；自 0.15.53 起，扩展不再读取即梦的删除请求，在即梦网站删除作品不会影响 GravityPort 中的素材，更新后会清除旧版本暂存的删除通知。</li><li>Midjourney：图片、视频和图卡上显示的 Prompt，标为「未核实」。</li><li>收到的内容只发给你电脑上的 GravityPort（<code>127.0.0.1</code> / <code>localhost</code>），不发给任何服务器。</li><li>本机地址、配对 Token、自动收录开关和待重试队列存在 <code>chrome.storage.local</code>，不随 Google 账号同步；等待重试的媒体暂存在扩展本地，送达或过期后删除。</li><li>不读取、不保存账号密码、Cookie 和 API Key，也不读取 ChatGPT 的授权请求头。但下载原图时，请求由浏览器发出，浏览器会照常带上那个网站自己的 Cookie——和你直接在网页上打开这张图一样；扩展不读取、不保存这些 Cookie。唯一用到 ChatGPT 登录的地方见下一节。</li><li>权限有四个：<code>storage</code> 存本机地址、配对 Token、自动收录开关和待重试队列；<code>contextMenus</code> 提供右键里「保存图片到 GravityPort」「保存视频到 GravityPort」两个菜单项；<code>alarms</code> 定时重试没送达的收录；<code>unlimitedStorage</code> 在 GravityPort 没开时暂存已拿到的图和视频，总量上限 512 MB。此外就是上面这些站点、它们的图片和视频域名、本机地址。不运行远程代码。</li></ul></div>
               </section>
               <section class="policy__sec" id="desktop" aria-labelledby="desktop-title">
                 <h2 id="desktop-title" data-i18n="pp.desktop.title">ChatGPT 桌面版的对话</h2>
