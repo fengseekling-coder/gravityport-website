@@ -157,7 +157,7 @@ setx GRAVITYPORT_DISABLE_TELEMETRY 1</code></pre><p>Windows 上要恢复，在�
               </section>
               <section class="policy__sec" id="pinterest" aria-labelledby="pinterest-title">
                 <h2 id="pinterest-title" data-i18n="pp.pinterest.title">Pinterest（尚未开放）</h2>
-                <div class="policy__body" data-i18n-html="pp.pinterest.body"><p>可以选择连接你的 Pinterest 账号，在 App 里浏览自己的画板和 Pin。功能已经做好，要等 Pinterest 批准正式接口后才开放；不连接，GravityPort 就不访问 Pinterest。</p><p>连接后只读：你的用户名，画板（含私密画板）的名称、描述、Pin 数和封面，以及 Pin 的标题、描述、链接和图片地址。这些只在你电脑上实时显示，不存进素材库，也不上传；内存里最多暂存 5 分钟。</p><p>授权令牌只存在你电脑上一个权限受限的文件里。授权时，我们的中转服务把授权码和刷新令牌转交 Pinterest 换取令牌、原样返回给你；中转跑在 Cloudflare Workers 上，不保存令牌，也不记日志。连接后，Pin 图片直接从 Pinterest 的 <code>i.pinimg.com</code> 加载。在设置里断开连接，就删除本地令牌；也可以在 Pinterest 账号设置里撤销授权。</p></div>
+                <div class="policy__body" data-i18n-html="pp.pinterest.body"><p>可以选择连接你的 Pinterest 账号，在 App 里浏览自己的画板和 Pin。功能已经做好，要等 Pinterest 批准正式接口后才开放；不连接，GravityPort 就不访问 Pinterest。</p><p>连接后只读：你的用户名，画板（含私密画板）的名称、描述、Pin 数和封面，以及 Pin 的标题、描述、链接和图片地址。这些只在你电脑上实时显示，不存进素材库，也不上传；内存里最多暂存 5 分钟。</p><p>授权令牌只存在你电脑上一个权限受限的文件里。授权时，我们的中转服务把授权码和刷新令牌转交 Pinterest 换取令牌、原样返回给你；中转跑在 Cloudflare Workers 上，不保存令牌，也不记日志。连接后，Pin 图片直接从 Pinterest 的 <code>i.pinimg.com</code> 加载。在 Pin 上选「复制图片」时，App 把这一张图从 Pinterest 下载到内存、放进系统剪贴板，不写入磁盘，也不存进素材库。在设置里断开连接，就删除本地令牌；也可以在 Pinterest 账号设置里撤销授权。</p></div>
               </section>
               <section class="policy__sec" id="feedback" aria-labelledby="feedback-title">
                 <h2 id="feedback-title" data-i18n="pp.feedback.title">反馈</h2>
