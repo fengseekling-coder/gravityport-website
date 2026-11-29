@@ -94,6 +94,84 @@ test("the home page language follows the URL and the saved choice, never the bro
   }
 });
 
+test("a guide page moves only to its own twin, never to the home page", () => {
+  const route = loadRoute();
+  const zhGuide = { zh: "/guide/", en: "/en/guide/" };
+  // [page, search, hash, saved preference, twins] -> expected
+  const cases = [
+    [["zh", "?lang=en", "", "", zhGuide], "/en/guide/"],
+    [["zh", "", "", "en", zhGuide], "/en/guide/"],
+    [["zh", "?ref=x&lang=en", "#chrome", "", zhGuide], "/en/guide/?ref=x#chrome"],
+    [["en", "?lang=zh", "", "", zhGuide], "/guide/"],
+    [["en", "", "", "zh", zhGuide], null],
+    // The browser language never moves a guide page, in either direction.
+    [["zh", "", "", "", zhGuide], null],
+    [["en", "", "", "", zhGuide], null],
+    [["zh", "", "", "zh", zhGuide], null],
+    // No twin given: fall back to the home page, as before.
+    [["zh", "?lang=en", "", "", {}], "/en/"],
+    [["zh", "?lang=en", "", "", undefined], "/en/"],
+  ];
+  for (const [args, expected] of cases) {
+    assert.equal(route(...args), expected, JSON.stringify(args));
+  }
+});
+
+function bootOn({ pageLang, links, search = "", saved = "", browser = "en-US" }) {
+  const attrs = { "data-page-lang": pageLang };
+  const root = { classList: { add() {}, remove() {} }, getAttribute: (k) => attrs[k] ?? null, setAttribute(k, v) { attrs[k] = v; } };
+  const replaced = [];
+  const sandbox = {
+    window: { matchMedia: () => ({ matches: true }) },
+    document: {
+      documentElement: root,
+      querySelectorAll: () => links.map(([hreflang, href]) => ({ getAttribute: (k) => (k === "hreflang" ? hreflang : href) })),
+    },
+    location: { href: "https://gravityport.azhuilab.com/x", search, hash: "", replace: (u) => replaced.push(u) },
+    localStorage: { getItem: () => saved },
+    navigator: { language: browser },
+    URL,
+    URLSearchParams,
+    setTimeout: () => 0,
+  };
+  vm.runInNewContext(read("site/boot.js"), sandbox, { filename: "site/boot.js" });
+  return { replaced, lang: attrs["data-lang"] };
+}
+
+test("boot.js keeps each page in its own language and reads the twin from its hreflang links", () => {
+  const guideLinks = [
+    ["zh-CN", `${SITE}/guide/`], ["en", `${SITE}/en/guide/`], ["x-default", `${SITE}/en/guide/`],
+  ];
+  // The zh guide page stays Chinese in an English browser; the en guide page stays English in a Chinese one.
+  assert.deepEqual(bootOn({ pageLang: "zh", links: guideLinks }), { replaced: [], lang: "zh" });
+  assert.deepEqual(bootOn({ pageLang: "en", links: guideLinks, browser: "zh-CN" }), { replaced: [], lang: "en" });
+  // A chosen language sends the visitor to the other guide page.
+  assert.deepEqual(bootOn({ pageLang: "zh", links: guideLinks, saved: "en" }).replaced, ["/en/guide/"]);
+  assert.deepEqual(bootOn({ pageLang: "zh", links: guideLinks, search: "?lang=en" }).replaced, ["/en/guide/"]);
+  assert.deepEqual(bootOn({ pageLang: "en", links: guideLinks, search: "?lang=zh" }).replaced, ["/guide/"]);
+  // The home pages resolve to the same URLs through their own links.
+  const homeLinks = [["zh-CN", `${SITE}/`], ["en", `${SITE}/en/`]];
+  assert.deepEqual(bootOn({ pageLang: "zh", links: homeLinks, saved: "en" }).replaced, ["/en/"]);
+  assert.deepEqual(bootOn({ pageLang: "en", links: homeLinks, search: "?lang=zh" }).replaced, ["/"]);
+  // A page without a language of its own (the privacy pages) still switches in place.
+  const privacyLinks = [["zh-CN", `${SITE}/privacy/`], ["en", `${SITE}/en/privacy/`]];
+  assert.deepEqual(bootOn({ pageLang: null, links: privacyLinks, browser: "zh-CN" }), { replaced: [], lang: "zh" });
+  assert.deepEqual(bootOn({ pageLang: null, links: privacyLinks, saved: "en", browser: "zh-CN" }), { replaced: [], lang: "en" });
+  assert.deepEqual(bootOn({ pageLang: null, links: privacyLinks, search: "?lang=en", browser: "zh-CN" }), { replaced: [], lang: "en" });
+});
+
+test("both guide pages declare their language and carry the hreflang pair boot.js routes by", () => {
+  const zhGuide = read("guide/index.html");
+  const enGuide = read("en/guide/index.html");
+  assert.match(zhGuide, /<html lang="zh-CN"[^>]* data-page-lang="zh"/);
+  assert.match(enGuide, /<html lang="en"[^>]* data-page-lang="en"/);
+  for (const page of [zhGuide, enGuide]) {
+    assert.match(page, new RegExp(`<link rel="alternate" hreflang="zh-CN" href="${SITE}/guide/" />`));
+    assert.match(page, new RegExp(`<link rel="alternate" hreflang="en" href="${SITE}/en/guide/" />`));
+  }
+  assert.doesNotMatch(read("privacy/index.html") + read("en/privacy/index.html"), /data-page-lang/, "the privacy pages switch in place");
+});
+
 test("a browser in the other language is offered the other page until a choice is saved", () => {
   const suggest = loadBootHelper("__gpLangSuggest");
   // [page, saved preference, browser language] -> language to offer
