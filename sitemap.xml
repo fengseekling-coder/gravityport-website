@@ -32,4 +32,20 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://gravityport.azhuilab.com/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://gravityport.azhuilab.com/guide/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gravityport.azhuilab.com/en/guide/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gravityport.azhuilab.com/en/guide/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://gravityport.azhuilab.com/en/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://gravityport.azhuilab.com/guide/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gravityport.azhuilab.com/en/guide/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gravityport.azhuilab.com/en/guide/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>

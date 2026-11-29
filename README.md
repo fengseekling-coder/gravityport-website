@@ -31,11 +31,6 @@ window.MOSA_SITE_CONFIG = Object.freeze({
     url: "",
     label: "下载 Windows 包",
   },
-  extension: {
-    version: "v0.15.38",
-    url: "./downloads/GravityPort-Web-Capture-0.15.38.zip",
-    label: "浏览器包下载",
-  },
 });
 ```
 
@@ -45,16 +40,16 @@ window.MOSA_SITE_CONFIG = Object.freeze({
 
 - `index.html`：官网首页（12 张「印张」，演示和扩展安装步骤都在首页）
 - `site/press.css`、`site/press.js`：全站共用的样式和脚本
-- `site/strings.js`、`site/privacy-strings.js`：中英文文案
+- `site/strings.js`、`site/privacy-strings.js`、`site/guide-strings.js`：中英文文案
 - `assets/work/`：页面用到的作者本人作品（`work.js` 是它们的来源信息）
 - `assets/fonts/`：自托管字体；改了大标题或手写批注后运行 `python3 -I scripts/fetch-site-fonts.py`
 - `privacy/`：隐私政策
+- `guide/`：浏览器扩展安装教程（每一步配示意图；扩展只随 App 提供，这是它唯一的安装说明）
 - `site-config.js`：版本号与下载地址
-- `guide/`、`demo/`：旧地址，自动跳到首页对应的那一屏
+- `demo/`：旧地址，自动跳到首页对应的那一屏
 - `robots.txt` / `sitemap.xml`：搜索引擎抓取与站点地图
 - `releases/gravityport/latest.json`：桌面版本、校验值和平台包清单
-- `browser-extension/`：浏览器扩展当前版本的源码快照和发布说明
-- `downloads/`：正式安装包/扩展包放置位置，不属于主应用目录
+- `browser-extension/`：浏览器扩展的发布说明（扩展只随 App 提供）
 - `scripts/`：桌面包校验、上传和自动监控脚本
 - `ops/`：macOS `launchd` 监控模板
 
@@ -102,4 +97,4 @@ git push origin <分支名>
 
 仓库 Actions 需要两个 Secrets：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。令牌只保存在 GitHub Secrets，不放入仓库。
 
-正式包按以下约定保存：`downloads/GravityPort-Web-Capture-版本.zip`、`downloads/GravityPort-darwin-arm64-版本.dmg`、`downloads/GravityPort-win32-x64-版本.zip`，带安装程序的版本还有 `downloads/GravityPort-win32-x64-版本.exe`。浏览器扩展 ZIP 可以提交并由 Actions 同步；桌面 DMG/ZIP 由本机监控程序直接发布。R2 上只保留最新四组完整的桌面包，旧包不出现在官网页面。
+正式包按以下约定保存：`downloads/GravityPort-darwin-arm64-版本.dmg`、`downloads/GravityPort-win32-x64-版本.zip`，带安装程序的版本还有 `downloads/GravityPort-win32-x64-版本.exe`。R2 上只保留最新四组完整的桌面包，旧包不出现在官网页面。浏览器扩展只随 App 提供（2026-11-28 起），官网不再放扩展包。

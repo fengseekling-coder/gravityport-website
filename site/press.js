@@ -1016,11 +1016,9 @@
   function refreshDownloads() {
     const macVersion = (release && release.mac && release.version) || (config.mac && config.mac.version) || "";
     const winVersion = (release && release.windows && release.version) || (config.windows && config.windows.version) || "";
-    const extVersion = (config.extension && config.extension.version) || "";
     const v = (s) => (s ? `v${String(s).replace(/^v/i, "")}` : t("download.pending"));
     setAll("[data-mac-version]", v(macVersion));
     setAll("[data-windows-version]", v(winVersion));
-    setAll("[data-extension-version]", v(extVersion));
     const sized = (n) => (n ? ` · ${fmtSize(n)}` : "");
     // The hero's big button and its meta line follow the chip this Mac most likely runs.
     const defaultUrl = chipDownload(defaultChip);
@@ -1076,9 +1074,7 @@
     });
     const winFile = feedFile("windows");
     setAll("[data-windows-size]", sized(knownSize("windows", winFile && winFile.size)));
-    setAll("[data-extension-size]", sized(knownSize("extension", 0)));
     setDownload("windows", release && release.windows ? configured(config.windows, release.windows) : (config.windows && config.windows.url) || "");
-    setDownload("extension", (config.extension && config.extension.url) || "");
     // The Windows button links the installer once a release ships one, and the portable ZIP before that.
     const winDetail = /\.exe$/i.test(linkedFile("windows")) ? "download.win.detailInstaller" : "download.win.detail";
     $$("[data-windows-detail]").forEach((el) => {
@@ -1129,7 +1125,7 @@
     const a = $(`[data-download="${kind}"]`);
     return a ? sizeFromServer[new URL(a.href, document.baseURI).href] || 0 : 0;
   };
-  const SIZED_KINDS = ["mac", "macApple", "macIntel", "windows", "extension"];
+  const SIZED_KINDS = ["mac", "macApple", "macIntel", "windows"];
   refreshDownloads();
   SIZED_KINDS.forEach(headSize);
   (async () => {

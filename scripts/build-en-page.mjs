@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds en/index.html, the English home page, from index.html and site/strings.js.
+// Builds en/index.html, the English home page, from index.html and site/strings.js, and the
+// English twins of the privacy and guide pages (en/privacy/, en/guide/).
 // The body copy is translated at build time with the same rules site/press.js applies
 // on load (data-i18n / data-i18n-html / data-i18n-attr), so search engines, link
 // previews and readers with scripts off see the English page too; press.js still runs
@@ -224,6 +225,7 @@ export function buildEnglishPage(indexHtml, strings) {
   // The privacy pages get their own English twins (/en/privacy/), so these links stay inside
   // /en/ instead of being rewritten to the Chinese page one level up.
   html = replaceCount(html, /(\shref=")\.\/privacy\//g, "$1privacy/", "privacy links", 1);
+  html = replaceCount(html, /(\shref=")\.\/guide\//g, "$1guide/", "guide links", 5);
   // en/ sits one level down.
   html = html.replace(/(\s(?:href|src)=")\.\//g, "$1../");
   html = html.replace(/(\ssrcset=")([^"]*)(")/g, (_, a, list, b) => `${a}${list.replace(/(^|,\s*)\.\//g, "$1../")}${b}`);
@@ -240,45 +242,75 @@ export function buildEnglishPage(indexHtml, strings) {
   return html;
 }
 
-export function loadPrivacyStrings(source, strings) {
+// A sub-page's copy file (privacy-strings.js, guide-strings.js) merges its keys into
+// GP_STRINGS; evaluate it on a copy of the site strings.
+export function loadPageStrings(source, strings, filename) {
   const merged = { zh: { ...strings.zh }, en: { ...strings.en } };
   const sandbox = { window: { GP_STRINGS: merged } };
-  vm.runInNewContext(source, sandbox, { filename: "site/privacy-strings.js" });
+  vm.runInNewContext(source, sandbox, { filename });
   return merged;
 }
 
-/* --- English privacy page (/en/privacy/) ---
-   The Chinese privacy page switches language in place; the English twin is the same page with
+export function loadPrivacyStrings(source, strings) {
+  return loadPageStrings(source, strings, "site/privacy-strings.js");
+}
+
+export function loadGuideStrings(source, strings) {
+  return loadPageStrings(source, strings, "site/guide-strings.js");
+}
+
+/* --- English sub-pages (/en/privacy/, /en/guide/) ---
+   A Chinese sub-page switches language in place; its English twin is the same page with
    the English copy baked in. It keeps no data-page-lang of its own, so boot.js still only
-   switches in place and never auto-redirects. The page sits one level deeper than /privacy/,
-   so site files go two levels up while links to the home page point at /en/. */
-export function buildEnglishPrivacyPage(privacyHtml, strings) {
+   switches in place and never auto-redirects. The page sits one level deeper than its
+   Chinese twin, so site files go two levels up while links to the home page and to the
+   other sub-pages point inside /en/. Every link count is pinned, so a link added to the
+   Chinese page without a matching rule here fails the build instead of leaving the English
+   page pointing at Chinese pages. */
+function buildEnglishSubPage(html, strings, page) {
   const en = strings.en;
-  for (const key of ["pp.meta.title", "pp.meta.description"]) {
+  const titleKey = `${page.keyPrefix}.meta.title`;
+  const descriptionKey = `${page.keyPrefix}.meta.description`;
+  for (const key of [titleKey, descriptionKey]) {
     if (!en[key]) throw new Error(`GP_STRINGS.en is missing ${key}`);
   }
-  let html = privacyHtml;
   html = replaceOnce(html, /<html lang="zh-CN"([^>]*)>/,
     (_, rest) => `<html lang="en"${rest}>`, "<html> tag");
-  html = replaceOnce(html, /<title data-i18n="pp\.meta\.title">[^<]*<\/title>/,
-    `<title data-i18n="pp.meta.title">${escapeText(en["pp.meta.title"])}</title>`, "<title>");
+  html = replaceOnce(html, new RegExp(`<title data-i18n="${escapeRegExp(titleKey)}">[^<]*<\\/title>`),
+    `<title data-i18n="${titleKey}">${escapeText(en[titleKey])}</title>`, "<title>");
   html = replaceOnce(html, /(<meta name="description"[^>]* content=")[^"]*(")/,
-    (_, a, b) => `${a}${escapeAttr(en["pp.meta.description"])}${b}`, "meta description");
+    (_, a, b) => `${a}${escapeAttr(en[descriptionKey])}${b}`, "meta description");
   html = replaceOnce(html, /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${SITE}/en/privacy/" />`, "canonical link");
-  // The toggle links to the Chinese privacy page.
-  html = replaceOnce(html, /(\shref=")\/en\/privacy\/(" data-lang-toggle)/, "$1/privacy/$2", "language toggle link");
+    `<link rel="canonical" href="${SITE}/en/${page.dir}/" />`, "canonical link");
+  // The toggle links to the Chinese twin.
+  html = replaceOnce(html, new RegExp(`(\\shref=")\\/en\\/${page.dir}\\/(" data-lang-toggle)`), `$1/${page.dir}/$2`, "language toggle link");
+  // Links to the other sub-pages stay in English.
+  for (const [dir, count] of Object.entries(page.siblingLinks)) {
+    html = replaceCount(html, new RegExp(`(\\shref=")\\.\\.\\/${dir}\\/(")`, "g"), `$1/en/${dir}/$2`, `${dir} links`, count);
+  }
   // Links to the home page go to the English home; everything else at ../ is a site file,
-  // which sits one level further up from /en/privacy/ than from /privacy/.
+  // which sits one level further up from /en/<dir>/ than from /<dir>/.
   html = replaceCount(html, /(\shref=")\.\.\/(")/g, "$1/en/$2", "home links", 2);
-  html = replaceCount(html, /(\shref=")\.\.\/(#)/g, "$1/en/$2", "home anchor links", 7);
+  html = replaceCount(html, /(\shref=")\.\.\/(#)/g, "$1/en/$2", "home anchor links", page.homeAnchors);
   html = html.replace(/(\s(?:href|src)=")\.\.\//g, "$1../../");
   // Translate the copy the way applyLang would, so the page is English before any script runs.
   html = applyStaticI18n(html, strings);
   html = replaceOnce(html, /^<!doctype html>\n/i,
-    "<!doctype html>\n<!-- Generated by scripts/build-en-page.mjs from privacy/index.html and site/privacy-strings.js. Do not edit; run node scripts/build-en-page.mjs. -->\n",
+    `<!doctype html>\n<!-- Generated by scripts/build-en-page.mjs from ${page.dir}/index.html and site/${page.stringsFile}. Do not edit; run node scripts/build-en-page.mjs. -->\n`,
     "doctype");
   return html;
+}
+
+export function buildEnglishPrivacyPage(privacyHtml, strings) {
+  return buildEnglishSubPage(privacyHtml, strings, {
+    dir: "privacy", keyPrefix: "pp", stringsFile: "privacy-strings.js", siblingLinks: { guide: 2 }, homeAnchors: 5,
+  });
+}
+
+export function buildEnglishGuidePage(guideHtml, strings) {
+  return buildEnglishSubPage(guideHtml, strings, {
+    dir: "guide", keyPrefix: "gd", stringsFile: "guide-strings.js", siblingLinks: { privacy: 2 }, homeAnchors: 5,
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -292,4 +324,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(join(repoRoot, "en/privacy"), { recursive: true });
   writeFileSync(join(repoRoot, "en/privacy/index.html"), buildEnglishPrivacyPage(privacyHtml, privacyStrings));
   console.log("wrote en/privacy/index.html");
+  const guideHtml = readFileSync(join(repoRoot, "guide/index.html"), "utf8");
+  const guideStrings = loadGuideStrings(readFileSync(join(repoRoot, "site/guide-strings.js"), "utf8"), strings);
+  mkdirSync(join(repoRoot, "en/guide"), { recursive: true });
+  writeFileSync(join(repoRoot, "en/guide/index.html"), buildEnglishGuidePage(guideHtml, guideStrings));
+  console.log("wrote en/guide/index.html");
 }

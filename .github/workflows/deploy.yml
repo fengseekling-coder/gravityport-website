@@ -132,21 +132,6 @@ jobs:
         working-directory: pages
         run: npx wrangler pages deploy dist --project-name gravityport-site --branch main
 
-      # Committed browser-extension packages ride along to R2; objects are only
-      # ever added there, never deleted.
-      - name: Sync extension packages to R2
-        if: steps.cloudflare.outputs.configured == 'true'
-        working-directory: pages
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for package in ../downloads/*.zip; do
-            name="$(basename "$package")"
-            echo "Uploading ${name}"
-            npx wrangler r2 object put "gravityport-releases/downloads/${name}" --file "$package" --remote
-          done
-
       - name: Verify Pages deployment
         if: steps.cloudflare.outputs.configured == 'true'
         shell: bash

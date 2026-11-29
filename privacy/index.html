@@ -26,12 +26,12 @@
     <link rel="icon" href="../assets/gravityport-mark.svg?v=20261029-w2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <link rel="preload" href="../assets/fonts/archivo-latin.woff2?v=20261029-w2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="../assets/fonts/noto-sans-sc-900.woff2?v=20261106a" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../site/press.css?v=20261113-winhint" />
+    <link rel="preload" href="../assets/fonts/noto-sans-sc-900.woff2?v=20261128-guide" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../site/press.css?v=20261128-guide" />
     <script src="../site/boot.js?v=20261029-w2"></script>
-    <script src="../site/strings.js?v=20261113-winhint" defer></script>
-    <script src="../site/privacy-strings.js?v=20261029-w2" defer></script>
-    <script src="../site/press.js?v=20261112-intel" defer></script>
+    <script src="../site/strings.js?v=20261128-guide" defer></script>
+    <script src="../site/privacy-strings.js?v=20261128-guide" defer></script>
+    <script src="../site/press.js?v=20261128-guide" defer></script>
   </head>
   <body class="page-privacy">
     <svg class="sprite" aria-hidden="true" focusable="false">
@@ -78,7 +78,7 @@
           <a href="../#organize" data-i18n="nav.demo">演示</a>
           <a href="./" aria-current="true" data-i18n="nav.privacy">隐私</a>
           <a href="../#download" data-i18n="nav.download">下载</a>
-          <a href="../#install" data-i18n="nav.guide">指南</a>
+          <a href="../guide/" data-i18n="nav.guide">指南</a>
           <button class="masthead__contact" type="button" data-community-open data-i18n="nav.contact">联系</button>
         </nav>
         <div class="masthead__tools">
@@ -103,7 +103,7 @@
               <h1 class="display" id="pp-title" data-i18n="pp.title">隐私政策</h1>
               <div class="pp-intro">
                 <p class="intro__lede" data-i18n="pp.lede">GravityPort 是本地素材库：没有账号，没有云端，素材库只在你的电脑上。这一页写清楚它读什么、存什么、什么时候联网。</p>
-                <p class="pp-updated mono" data-i18n="pp.updated">最后更新 2026-11-07</p>
+                <p class="pp-updated mono" data-i18n="pp.updated">最后更新 2026-11-28</p>
               </div>
             </div>
             <div class="keys" data-print>
@@ -140,7 +140,7 @@
               </section>
               <section class="policy__sec" id="ext" aria-labelledby="ext-title">
                 <h2 id="ext-title" data-i18n="pp.ext.title">浏览器扩展</h2>
-                <div class="policy__body" data-i18n-html="pp.ext.body"><ul><li>只在 ChatGPT、Gemini、Flow、Google AI Studio、即梦、Midjourney 的页面上运行。</li><li>新装时自动收录默认关闭，并打开设置页，让你看完说明再决定；也可以用右键菜单手动保存。</li><li>ChatGPT：图片、对应的 Prompt 和你说的话、这一轮上传的参考图、对话和消息编号、这张图是第几轮（只有编号和序号，不含对话正文），以及对话标题（用来给堆叠起名）。</li><li>Gemini、Flow、Google AI Studio：图片，加上页面上能可靠对上的那一句提问或那张 Prompt 卡片，标为「未核实」。不读输入框、隐藏内容和模型思考。</li><li>即梦：图和视频，加上页面上显示的 Prompt 和模型名，标为「未核实」。在即梦网站上删除作品时，可以把 GravityPort 里对应的素材一起移进回收站：只把那条作品的编号发给你电脑上的 GravityPort，请求头、Cookie 和请求里的其他内容都不读；整理过（收藏、评分、分组或加过标签）的素材不动，回收站里的东西 90 天后自动永久删除。这个同步可以在「设置 → 连接 → 浏览器扩展」里关掉。</li><li>Midjourney：图片、视频和图卡上显示的 Prompt，标为「未核实」。</li><li>收到的内容只发给你电脑上的 GravityPort（<code>127.0.0.1</code> / <code>localhost</code>），不发给任何服务器。</li><li>本机地址、配对 Token、自动收录开关和待重试队列存在 <code>chrome.storage.local</code>，不随 Google 账号同步；等待重试的媒体暂存在扩展本地，送达或过期后删除。</li><li>不读取、不保存账号密码、Cookie 和 API Key，也不读取 ChatGPT 的授权请求头。但下载原图时，请求由浏览器发出，浏览器会照常带上那个网站自己的 Cookie——和你直接在网页上打开这张图一样；扩展不读取、不保存这些 Cookie。唯一用到 ChatGPT 登录的地方见下一节。</li><li>权限有四个：<code>storage</code> 存本机地址、配对 Token、自动收录开关和待重试队列；<code>contextMenus</code> 提供右键里「保存图片到 GravityPort」「保存视频到 GravityPort」两个菜单项；<code>alarms</code> 定时重试没送达的收录；<code>unlimitedStorage</code> 在 GravityPort 没开时暂存已拿到的图和视频，总量上限 512 MB。此外就是上面这些站点、它们的图片和视频域名、本机地址。不运行远程代码。</li></ul></div>
+                <div class="policy__body" data-i18n-html="pp.ext.body"><ul><li>只在 ChatGPT、Gemini、Flow、Google AI Studio、即梦、Midjourney、Lovart 和 Pinterest 的页面上运行；在 Pinterest 上，只有你右键保存时才动作。</li><li>新装时自动收录默认关闭，并打开设置页，让你看完说明再决定；也可以用右键菜单手动保存。</li><li>ChatGPT：图片、对应的 Prompt 和你说的话、这一轮上传的参考图、对话和消息编号、这张图是第几轮（只有编号和序号，不含对话正文），以及对话标题（用来给堆叠起名）。</li><li>Gemini、Flow、Google AI Studio：图片，加上页面上能可靠对上的那一句提问或那张 Prompt 卡片，标为「未核实」。不读输入框、隐藏内容和模型思考。</li><li>即梦：图和视频，加上页面上显示的 Prompt 和模型名，标为「未核实」。扩展 0.15.52 及更早的版本会在你删除即梦作品时，只把该作品的编号发给你电脑上的 GravityPort，用于把对应素材移进回收站；自 0.15.53 起，扩展不再读取即梦的删除请求，在即梦网站删除作品不会影响 GravityPort 中的素材，更新后会清除旧版本暂存的删除通知。</li><li>Midjourney：图片、视频和图卡上显示的 Prompt，标为「未核实」。</li><li>Lovart：图片、Lovart 改写后发给模型的 Prompt、你输入的原话、模型名、尺寸、底图和所属对话，都从页面自己收到的对话记录里读取。</li><li>Pinterest：只在你右键「保存图片到 GravityPort」时，保存这张图（从 <code>i.pinimg.com</code> 取原图，不带 Cookie）和它所在 Pin 的页面地址；不自动收录，不带 Prompt。</li><li>收到的内容只发给你电脑上的 GravityPort（<code>127.0.0.1</code> / <code>localhost</code>），不发给任何服务器。</li><li>本机地址、配对 Token、自动收录开关和待重试队列存在 <code>chrome.storage.local</code>，不随 Google 账号同步；等待重试的媒体暂存在扩展本地，送达或过期后删除。</li><li>不读取、不保存账号密码、Cookie 和 API Key，也不读取 ChatGPT 的授权请求头。但下载原图时，请求由浏览器发出，浏览器会照常带上那个网站自己的 Cookie——和你直接在网页上打开这张图一样；扩展不读取、不保存这些 Cookie。唯一用到 ChatGPT 登录的地方见下一节。</li><li>权限有四个：<code>storage</code> 存本机地址、配对 Token、自动收录开关和待重试队列；<code>contextMenus</code> 提供右键里「保存图片到 GravityPort」「保存视频到 GravityPort」两个菜单项；<code>alarms</code> 定时重试没送达的收录；<code>unlimitedStorage</code> 在 GravityPort 没开时暂存已拿到的图和视频，总量上限 512 MB。此外就是上面这些站点、它们的图片和视频域名、本机地址。不运行远程代码。</li></ul></div>
               </section>
               <section class="policy__sec" id="desktop" aria-labelledby="desktop-title">
                 <h2 id="desktop-title" data-i18n="pp.desktop.title">ChatGPT 桌面版的对话</h2>
@@ -157,7 +157,7 @@ setx GRAVITYPORT_DISABLE_TELEMETRY 1</code></pre><p>Windows 上要恢复，在�
               </section>
               <section class="policy__sec" id="pinterest" aria-labelledby="pinterest-title">
                 <h2 id="pinterest-title" data-i18n="pp.pinterest.title">Pinterest（尚未开放）</h2>
-                <div class="policy__body" data-i18n-html="pp.pinterest.body"><p>可以选择连接你的 Pinterest 账号，在 App 里浏览自己的画板和 Pin。功能已经做好，要等 Pinterest 批准正式接口后才开放；不连接，GravityPort 就不访问 Pinterest。</p><p>连接后只读：你的用户名，画板（含私密画板）的名称、描述、Pin 数和封面，以及 Pin 的标题、描述、链接和图片地址。这些只在你电脑上实时显示，不存进素材库，也不上传；内存里最多暂存 5 分钟。</p><p>授权令牌只存在你电脑上一个权限受限的文件里。授权时，我们的中转服务把授权码和刷新令牌转交 Pinterest 换取令牌、原样返回给你；中转跑在 Cloudflare Workers 上，不保存令牌，也不记日志。连接后，Pin 图片直接从 Pinterest 的 <code>i.pinimg.com</code> 加载。在设置里断开连接，就删除本地令牌；也可以在 Pinterest 账号设置里撤销授权。</p></div>
+                <div class="policy__body" data-i18n-html="pp.pinterest.body"><p>可以选择连接你的 Pinterest 账号，在 App 里浏览自己的画板和 Pin。功能已经做好，要等 Pinterest 批准正式接口后才开放；不连接，GravityPort 就不访问 Pinterest。</p><p>连接后只读：你的用户名，画板（含私密画板）的名称、描述、Pin 数和封面，以及 Pin 的标题、描述、链接和图片地址。这些只在你电脑上实时显示，不存进素材库，也不上传；内存里最多暂存 5 分钟。</p><p>授权令牌只存在你电脑上一个权限受限的文件里。授权时，我们的中转服务把授权码和刷新令牌转交 Pinterest 换取令牌、原样返回给你；中转跑在 Cloudflare Workers 上，不保存令牌，也不记日志。连接后，Pin 图片直接从 Pinterest 的 <code>i.pinimg.com</code> 加载。在 Pin 上选「复制图片」时，App 把这一张图从 Pinterest 下载到内存、放进系统剪贴板，不写入磁盘，也不存进素材库。在设置里断开连接，就删除本地令牌；也可以在 Pinterest 账号设置里撤销授权。</p></div>
               </section>
               <section class="policy__sec" id="feedback" aria-labelledby="feedback-title">
                 <h2 id="feedback-title" data-i18n="pp.feedback.title">反馈</h2>
@@ -189,7 +189,7 @@ setx GRAVITYPORT_DISABLE_TELEMETRY 1</code></pre><p>Windows 上要恢复，在�
         <p class="colophon__line" data-i18n="footer.line">让每一次 AI 创作，有迹可循</p>
       </div>
       <nav class="colophon__links" data-i18n-attr="aria-label:footer.label" aria-label="页脚导航">
-        <a href="../#install" data-i18n="footer.guide">安装扩展</a>
+        <a href="../guide/" data-i18n="footer.guide">安装扩展</a>
         <a href="./" aria-current="page" data-i18n="footer.privacy">隐私政策</a>
         <button class="textlink" type="button" data-community-open data-i18n="footer.community">WeChat</button>
       </nav>
