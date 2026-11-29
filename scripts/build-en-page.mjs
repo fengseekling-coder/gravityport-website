@@ -261,8 +261,9 @@ export function loadGuideStrings(source, strings) {
 
 /* --- English sub-pages (/en/privacy/, /en/guide/) ---
    A Chinese sub-page switches language in place; its English twin is the same page with
-   the English copy baked in. It keeps no data-page-lang of its own, so boot.js still only
-   switches in place and never auto-redirects. The page sits one level deeper than its
+   the English copy baked in. The privacy page keeps no data-page-lang, so it switches in place;
+   the guide page declares its language (page.fixedLang), so boot.js keeps each twin in its own
+   language and only moves to the other twin when the visitor asked for it. The page sits one level deeper than its
    Chinese twin, so site files go two levels up while links to the home page and to the
    other sub-pages point inside /en/. Every link count is pinned, so a link added to the
    Chinese page without a matching rule here fails the build instead of leaving the English
@@ -276,6 +277,7 @@ function buildEnglishSubPage(html, strings, page) {
   }
   html = replaceOnce(html, /<html lang="zh-CN"([^>]*)>/,
     (_, rest) => `<html lang="en"${rest}>`, "<html> tag");
+  if (page.fixedLang) html = replaceOnce(html, /(<html [^>]*) data-page-lang="zh"/, '$1 data-page-lang="en"', "data-page-lang");
   html = replaceOnce(html, new RegExp(`<title data-i18n="${escapeRegExp(titleKey)}">[^<]*<\\/title>`),
     `<title data-i18n="${titleKey}">${escapeText(en[titleKey])}</title>`, "<title>");
   html = replaceOnce(html, /(<meta name="description"[^>]* content=")[^"]*(")/,
@@ -309,7 +311,7 @@ export function buildEnglishPrivacyPage(privacyHtml, strings) {
 
 export function buildEnglishGuidePage(guideHtml, strings) {
   return buildEnglishSubPage(guideHtml, strings, {
-    dir: "guide", keyPrefix: "gd", stringsFile: "guide-strings.js", siblingLinks: { privacy: 2 }, homeAnchors: 5,
+    dir: "guide", keyPrefix: "gd", stringsFile: "guide-strings.js", siblingLinks: { privacy: 2 }, homeAnchors: 5, fixedLang: true,
   });
 }
 

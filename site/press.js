@@ -54,8 +54,8 @@
   }
 
   // The toggle is a real link to the same page in the other language; the click handler keeps
-  // working when JS is on: store the choice first, then go. The home pages keep their query and
-  // hash; the privacy pages follow their link (query dropped, so a stale ?lang= cannot undo the
+  // working when JS is on: store the choice first, then go. The home pages and the guide pages
+  // (pages with a language of their own) keep their query and hash and go to the link's page; the privacy pages follow their link (query dropped, so a stale ?lang= cannot undo the
   // switch) or switch in place when the link already points at the language being left.
   $$("[data-lang-toggle]").forEach((el) => el.addEventListener("click", (event) => {
     event.preventDefault();
@@ -71,7 +71,10 @@
     const params = new URLSearchParams(location.search);
     params.delete("lang");
     const query = params.toString();
-    location.href = (next === "en" ? "/en/" : "/") + (query ? `?${query}` : "") + location.hash;
+    const target = (el.getAttribute("href") || "").split(/[?#]/)[0];
+    const twinLang = /^\/en(?:\/|$)/.test(target) ? "en" : "zh";
+    const dest = target.startsWith("/") && twinLang === next ? target : (next === "en" ? "/en/" : "/");
+    location.href = dest + (query ? `?${query}` : "") + location.hash;
   }));
 
   // A browser in the other language is offered the other page instead of being redirected.

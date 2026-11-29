@@ -226,10 +226,10 @@ test("the guide pages share one set of keys, and the Chinese fallback text equal
 });
 
 test("the English guide page declares English with its own canonical and site files two levels up", () => {
-  assert.match(enGuide, /<html lang="en" class="no-js">/);
+  assert.match(enGuide, /<html lang="en" class="no-js" data-page-lang="en">/);
+  assert.match(zhGuide, /<html lang="zh-CN" class="no-js" data-page-lang="zh">/);
   assert.equal(enGuide.match(/<title data-i18n="gd\.meta\.title">([^<]*)<\/title>/)[1], guideStrings.en["gd.meta.title"]);
   assert.match(enGuide, new RegExp(`<link rel="canonical" href="${SITE}/en/guide/" />`));
-  assert.doesNotMatch(enGuide, /data-page-lang/, "the guide pages switch in place and never auto-redirect");
   assert.match(enGuide, /src="..\/..\/site\/guide-strings\.js/);
   assert.match(enGuide, /href="..\/..\/site\/press\.css/);
   assert.equal((enGuide.match(/href="\/en\/#/g) || []).length, 5);
