@@ -57,11 +57,14 @@ it("snapshots once at Pacific midnight, preserves the opening count on retry and
 
 it("keeps GitHub Traffic failures independent of public downloads and sends authorization only to traffic", async () => {
   vi.stubGlobal("fetch", async (url, init) => {
+    // Construct a native workerd Request so unsupported fetch options fail here.
+    const request = new Request(url, init);
+    expect(request.redirect).toBe("manual");
     if (url.includes("/traffic/")) {
-      expect(init.headers.Authorization).toBe("Bearer test-only");
-      return new Response(null, { status: 403 });
+      expect(request.headers.get("Authorization")).toBe("Bearer test-only");
+      return Response.redirect("https://example.org/redirected", 302);
     }
-    expect(init.headers.Authorization).toBeUndefined();
+    expect(request.headers.has("Authorization")).toBe(false);
     return Response.json(githubRows);
   });
   const result = await githubAcquisition("test-only");

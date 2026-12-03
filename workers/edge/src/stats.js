@@ -186,7 +186,6 @@ export async function buildStats(env, nowMs = Date.now()) {
   }
   const knownInstallationInstances = liveUncountedInstalls + [...folded.install_total.values()].reduce((sum, value) => sum + value, 0);
   const reportedFirstLaunches = liveFirstLaunches + [...folded.install_first_launch.values()].reduce((sum, value) => sum + value, 0);
-  const uninstallCount = await first("SELECT COUNT(*) AS total FROM windows_install_lifecycle WHERE uninstalled_day IS NOT NULL");
 
   const activeByDay = new Map(trendKeys.map((day) => [day, new Set()]));
   const firstLaunchByDay = new Map(trendKeys.map((day) => [day, 0]));
@@ -360,7 +359,6 @@ export async function buildStats(env, nowMs = Date.now()) {
     acquisition: await siteAcquisition(db, trendKeys, dailyActiveRows),
     knownInstallationInstances,
     reportedFirstLaunches,
-    windowsReportedUninstalls: uninstallCount?.total ?? null,
     dailyActiveInstalls: (activeByDay.get(trendKeys[trendKeys.length - 1]) || new Set()).size,
     activeInstalls7d: active7dIds.size,
     activeInstalls30d: active30dIds.size,

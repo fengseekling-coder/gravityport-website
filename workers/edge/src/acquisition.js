@@ -9,7 +9,9 @@ async function github(path, token) {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "GravityPort-admin" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(REPO + path, {
-    headers, redirect: "error", signal: AbortSignal.timeout(6500),
+    // The deployed Workers compatibility date supports manual redirects.
+    // Reject their 3xx response below without forwarding repository credentials.
+    headers, redirect: "manual", signal: AbortSignal.timeout(6500),
     ...(token ? { cache: "no-store" } : { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 300, "400-599": 0 } } }),
   });
   if (!response.ok) throw new Error(String(response.status));

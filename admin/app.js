@@ -179,8 +179,11 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
   function renderTotalDownloads(github) {
     const site = statsData?.lifetimeSiteInstallerRequests;
     const repo = github?.installerRequests;
-    const known = Number.isFinite(site) && Number.isFinite(repo);
-    $("totalDownloadsVal").textContent = known ? formatCount(site + repo) : "—";
+    const counts = [site, repo].filter(Number.isFinite);
+    let total = "—";
+    if (counts.length === 2) total = formatCount(site + repo);
+    else if (counts.length === 1) total = "≥ " + formatCount(counts[0]);
+    $("totalDownloadsVal").textContent = total;
     const repoText = github === undefined ? "读取中" : Number.isFinite(repo) ? formatCount(repo) + " 次" : "暂不可用";
     const siteText = Number.isFinite(site) ? formatCount(site) + " 次" : "暂不可用";
     $("totalDownloadSources").textContent = `官网 ${siteText} · GitHub ${repoText}`;
@@ -199,11 +202,6 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     const monthly = statsData.activeInstalls30d;
     $("totalUsersVal").textContent = formatCount(users);
     $("totalLaunchesVal").textContent = formatCount(statsData.reportedFirstLaunches);
-    const removals = statsData.windowsReportedUninstalls;
-    $("totalUninstallsVal").textContent = formatCount(removals);
-    $("totalUninstallNote").textContent = Number.isFinite(removals)
-      ? (removals ? "仅覆盖新版 Windows 安装包，同一安装计一次" : "尚未收到回报，仅覆盖新版 Windows 安装包")
-      : "当前统计服务尚未提供卸载数据";
     $("weeklyVal").textContent = formatCount(statsData.activeInstalls7d);
     $("monthlyVal").textContent = formatCount(monthly);
     $("inactiveVal").textContent = Number.isFinite(users) && Number.isFinite(monthly) && users >= monthly ? formatCount(users - monthly) : "—";

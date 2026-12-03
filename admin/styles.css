@@ -1309,7 +1309,7 @@ h1:focus { outline: 0; }
 .main-content, .modern-table, .source-list { font-variant-numeric: tabular-nums; }
 
 /* Lifetime and daily audience */
-.lifetime-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+.lifetime-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 .lifetime-metrics > div + div { border-inline-start: 1px solid var(--border-default); padding-inline-start: 20px; }
 .lifetime-metrics > div { padding-inline-end: 12px; }
 .lifetime-metrics > div:last-child { padding-inline-end: 0; }

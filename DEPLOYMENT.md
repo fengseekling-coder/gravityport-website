@@ -25,7 +25,7 @@
 
 Worker 不随 Actions 部署。合并后要手动部署，令牌只放在本机环境变量 `CLOUDFLARE_API_TOKEN` 里，不写进仓库。
 
-启用 Windows 卸载统计前，先在生产 `gp-stats` 应用 `workers/edge/migrations/0005_windows_uninstalls.sql`，再部署 `gp-edge`。该迁移可重复执行。新版 Windows 安装包发布后开始接收卸载回报。
+迁移 `0006_retire_windows_uninstalls.sql` 在新版 `gp-edge` 部署后执行，用于移除停用的卸载统计表。
 
 ```bash
 cd workers/edge
