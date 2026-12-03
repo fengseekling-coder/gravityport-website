@@ -66,6 +66,9 @@ export async function recordTelemetry(env, url, nowMs) {
   try {
     const digest = await installDigest(installId);
     const statements = [];
+    if (platform === "windows") {
+      statements.push(env.prepare("INSERT OR IGNORE INTO windows_install_lifecycle(dedup_hash) VALUES (?)").bind(digest));
+    }
     // Read the sticky first-launch flag before updating installs, in the same
     // atomic D1 batch. A retry on another day still counts in that day's DAU.
     if (telemetryVersion === TELEMETRY_VERSION) {

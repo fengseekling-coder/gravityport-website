@@ -176,6 +176,16 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     return div;
   }
 
+  function renderTotalDownloads(github) {
+    const site = statsData?.lifetimeSiteInstallerRequests;
+    const repo = github?.installerRequests;
+    const known = Number.isFinite(site) && Number.isFinite(repo);
+    $("totalDownloadsVal").textContent = known ? formatCount(site + repo) : "—";
+    const repoText = github === undefined ? "读取中" : Number.isFinite(repo) ? formatCount(repo) + " 次" : "暂不可用";
+    const siteText = Number.isFinite(site) ? formatCount(site) + " 次" : "暂不可用";
+    $("totalDownloadSources").textContent = `官网 ${siteText} · GitHub ${repoText}`;
+  }
+
   function renderKpiCards() {
     const daily = statsData.daily || [];
     const today = daily.at(-1);
@@ -185,9 +195,19 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     $("dauVal").textContent = formatCount(active);
     $("firstLaunchesVal").textContent = formatCount(added);
     $("returningVal").textContent = formatCount(returning);
+    const users = statsData.knownInstallationInstances;
+    const monthly = statsData.activeInstalls30d;
+    $("totalUsersVal").textContent = formatCount(users);
     $("totalLaunchesVal").textContent = formatCount(statsData.reportedFirstLaunches);
+    const removals = statsData.windowsReportedUninstalls;
+    $("totalUninstallsVal").textContent = formatCount(removals);
+    $("totalUninstallNote").textContent = Number.isFinite(removals)
+      ? (removals ? "仅覆盖新版 Windows 安装包，同一安装计一次" : "尚未收到回报，仅覆盖新版 Windows 安装包")
+      : "当前统计服务尚未提供卸载数据";
     $("weeklyVal").textContent = formatCount(statsData.activeInstalls7d);
-    $("monthlyVal").textContent = formatCount(statsData.activeInstalls30d);
+    $("monthlyVal").textContent = formatCount(monthly);
+    $("inactiveVal").textContent = Number.isFinite(users) && Number.isFinite(monthly) && users >= monthly ? formatCount(users - monthly) : "—";
+    renderTotalDownloads(githubData);
     $("mixNew").style.width = (active && returning !== null ? added / active * 100 : 0) + "%";
     $("mixReturning").style.width = (active && returning !== null ? returning / active * 100 : 0) + "%";
     $("activityDate").textContent = today ? today.date + " · 太平洋时间（PT） · 按匿名安装编号去重" : "暂无每日统计记录";
@@ -830,6 +850,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     } catch { /* Keep the independent website statistics available. */ }
     if (statsData === report) {
       githubData = github;
+      renderTotalDownloads(github);
       renderGithubSources(github, report.acquisition?.[$("sourceWindow").value]);
     }
   }
@@ -895,6 +916,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       $("reportNotice").textContent = statsData ? "刷新失败，页面保留上次读取的数据。" : "统计暂不可用，可点击刷新重新读取。";
       if (!statsData) {
         $("activityDate").textContent = "统计数据读取失败";
+        renderTotalDownloads(null);
         renderSiteSources(null);
         renderGithubSources(null, null);
         $("activityRows").replaceChildren(createLoadingRow("统计暂不可用", 4));

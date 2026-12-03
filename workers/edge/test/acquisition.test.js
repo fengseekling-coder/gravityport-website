@@ -68,6 +68,38 @@ it("keeps GitHub Traffic failures independent of public downloads and sends auth
   expect(result.trafficStatus).toBe("unavailable");
   expect(result.referrers).toBeNull();
   expect(result.releases[0].files[0].requests).toBe(8);
+  expect(result.installerRequests).toBe(8);
+});
+
+it("counts installers across all public stable releases and pages while showing the latest five", async () => {
+  const stable = Array.from({ length: 7 }, (_, i) => ({
+    ...githubRows[0], tag_name: "v" + i, published_at: `2026-11-0${i + 1}T20:00:00Z`,
+    assets: [{ ...githubRows[0].assets[0], id: 100 + i, download_count: i + 1 }, githubRows[0].assets[1]],
+  }));
+  const first = [...stable.slice(2), { ...stable[0], tag_name: "draft", draft: true }];
+  const second = [...stable.slice(0, 3), { ...stable[0], tag_name: "preview", prerelease: true }];
+  vi.stubGlobal("fetch", async (url) => url.endsWith("&page=2") ? Response.json(second) :
+    Response.json(first, { headers: { Link: '<https://api.github.com/next>; rel="next"' } }));
+  const result = await githubAcquisition();
+  expect(result.releases.map((r) => r.tag)).toEqual(["v6", "v5", "v4", "v3", "v2"]);
+  expect(result.installerRequests).toBe(28);
+});
+
+it("keeps recent downloads on a later page failure without reporting a partial total as complete", async () => {
+  vi.stubGlobal("fetch", async (url) => url.endsWith("&page=2") ? new Response(null, { status: 503 }) :
+    Response.json(githubRows, { headers: { Link: '<https://api.github.com/next>; rel="next"' } }));
+  const result = await githubAcquisition();
+  expect(result.installerRequests).toBeNull();
+  expect(result.releases[0].files[0].requests).toBe(8);
+});
+
+it("distinguishes zero GitHub downloads from unavailable downloads while keeping referrals independent", async () => {
+  vi.stubGlobal("fetch", async () => Response.json([]));
+  expect((await githubAcquisition()).installerRequests).toBe(0);
+  vi.stubGlobal("fetch", async (url) => url.includes("/traffic/") ? Response.json([]) : new Response(null, { status: 503 }));
+  const result = await githubAcquisition("test-only");
+  expect(result.installerRequests).toBeNull();
+  expect(result.trafficStatus).toBe("ok");
 });
 
 it("keeps the PT calendar day following the spring DST transition", () => {
