@@ -102,3 +102,15 @@ test("both home pages ship the handoff dialog and load the link helpers before t
     for (const key of keys) assert.ok(strings[lang][key], `${lang} has ${key}`);
   }
 });
+
+test("recognized external sites survive a download and a phone handoff without forwarding the referring URL", () => {
+  const links = loadLinks();
+  const via = links.referralSite("https://t.co/private-path?x=private", "");
+  assert.equal(via, "x");
+  assert.equal(links.referralSite("https://github.com.example.org", ""), "");
+  const handoff = links.handoffUrl("https://gravityport.azhuilab.com/", "", via);
+  assert.equal(links.referralSite("", new URL(handoff).search), "x");
+  assert.equal(links.referralSite("", "?via=https://unrecognized.example"), "");
+  assert.equal(links.withRef("https://example.com/product", "", undefined, via), "https://example.com/product?via=x");
+  assert.equal(links.withRef("https://example.com/product", "launch", undefined, via), "https://example.com/product?ref=launch");
+});

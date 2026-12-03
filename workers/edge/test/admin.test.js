@@ -80,6 +80,7 @@ describe("admin behind Cloudflare Access", () => {
 
   it("rejects missing, malformed and badly-signed tokens with 403", async () => {
     expect((await adminFetch("/admin/", null)).status).toBe(403);
+    expect((await adminFetch("/admin/github-sources.json", null)).status).toBe(403);
     expect((await adminFetch("/admin/", "garbage")).status).toBe(403);
     expect((await adminFetch("/admin/", "a.b")).status).toBe(403);
     const forged = await makeToken(otherKey, claims);

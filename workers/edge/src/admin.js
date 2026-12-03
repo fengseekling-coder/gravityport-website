@@ -5,6 +5,7 @@
 
 import { verifyAccessRequest } from "./access.js";
 import { applySecurityHeaders } from "./headers.js";
+import { githubAcquisition } from "./acquisition.js";
 import { buildStats } from "./stats.js";
 import { INSTALLATION_ID_PATTERN, USAGE_PLATFORMS, VERSION_PATTERN } from "./telemetry.js";
 import { recentDayKeys } from "./util.js";
@@ -63,8 +64,7 @@ export async function buildInstallsPage(db, url, nowMs = Date.now()) {
   const query =
     "SELECT i.install_id, i.platform, i.arch, i.first_seen_at, i.last_seen_at, i.version, i.first_launch, " +
     "iv.first_seen_at AS version_since, iv.from_version AS previous_version, " +
-    "(SELECT COUNT(DISTINCT da.day) FROM daily_active da WHERE da.install_id = i.install_id AND da.day >= ? AND da.day <= ?) AS active_days_7, " +
-    "(SELECT COUNT(DISTINCT da.day) FROM daily_active da WHERE da.install_id = i.install_id AND da.day >= ? AND da.day <= ?) AS active_days_30 " +
+    "(SELECT GROUP_CONCAT(da.day) FROM daily_active da WHERE da.install_id = i.install_id AND da.day BETWEEN ? AND ?) AS active_dates " +
     "FROM installs i " +
     "LEFT JOIN install_versions iv ON iv.install_id = i.install_id AND iv.version = i.version " +
     `${whereClause} ` +
@@ -73,23 +73,27 @@ export async function buildInstallsPage(db, url, nowMs = Date.now()) {
 
   const result = await db
     .prepare(query)
-    .bind(start7, endDay, start30, endDay, ...bindValues, INSTALLS_PAGE_SIZE, offset)
+    .bind(start30, endDay, ...bindValues, INSTALLS_PAGE_SIZE, offset)
     .all();
   const rows = result.results || [];
 
-  const items = rows.map((row) => ({
-    installId: row.install_id,
-    platform: row.platform,
-    arch: row.arch,
-    firstSeenAt: Number(row.first_seen_at),
-    lastSeenAt: Number(row.last_seen_at),
-    version: row.version,
-    versionSince: row.version_since !== null && row.version_since !== undefined ? Number(row.version_since) : null,
-    previousVersion: row.previous_version !== null && row.previous_version !== undefined ? String(row.previous_version) : null,
-    activeDays7: Number(row.active_days_7) || 0,
-    activeDays30: Number(row.active_days_30) || 0,
-    firstLaunch: Boolean(Number(row.first_launch)),
-  }));
+  const items = rows.map((row) => {
+    const activeDates = row.active_dates ? row.active_dates.split(",").sort() : [];
+    return {
+      installId: row.install_id,
+      platform: row.platform,
+      arch: row.arch,
+      firstSeenAt: Number(row.first_seen_at),
+      lastSeenAt: Number(row.last_seen_at),
+      version: row.version,
+      versionSince: row.version_since !== null && row.version_since !== undefined ? Number(row.version_since) : null,
+      previousVersion: row.previous_version !== null && row.previous_version !== undefined ? String(row.previous_version) : null,
+      activeDates,
+      activeDays7: activeDates.filter((day) => day >= start7).length,
+      activeDays30: activeDates.length,
+      firstLaunch: Boolean(Number(row.first_launch)),
+    };
+  });
 
   return {
     items,
@@ -199,6 +203,11 @@ export async function handleAdmin(request, env, url, nowMs = Date.now()) {
     const headers = adminBaseHeaders();
     headers.set("location", "./");
     return new Response(null, { status: 302, headers });
+  }
+  if (path === "/admin/github-sources.json") {
+    const headers = adminBaseHeaders();
+    headers.set("content-type", "application/json; charset=utf-8");
+    return Response.json(await githubAcquisition(env.GITHUB_TRAFFIC_TOKEN), { headers });
   }
   if (path === "/admin/stats.json") {
     const report = await buildStats(env.STATS, nowMs);

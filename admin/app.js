@@ -1,5 +1,5 @@
 // GravityPort Admin Console Controller
-import { rankRowsWithOther } from "./rank.js";
+import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -112,6 +112,7 @@ import { rankRowsWithOther } from "./rank.js";
 
   // --- State Variables ---
   let statsData = null;
+  let githubData;
   let installsCurrentPage = 1;
   let installsTotal = 0;
   let installsPageSize = 50;
@@ -208,63 +209,44 @@ import { rankRowsWithOther } from "./rank.js";
     if (!statsData) return;
     const daily = Array.isArray(statsData.daily) ? statsData.daily : [];
 
-    // 1. DAU
-    const dau = statsData.dailyActiveInstalls || 0;
-    $("dauVal").textContent = number.format(dau);
-
-    // Week-over-week change for DAU
-    if (daily.length >= 8) {
-      const dauToday = daily[daily.length - 1]?.activeInstalls || 0;
-      const dau7DaysAgo = daily[daily.length - 8]?.activeInstalls || 0;
-      if (dau7DaysAgo > 0) {
-        const delta = Math.round(((dauToday - dau7DaysAgo) / dau7DaysAgo) * 100);
-        const sign = delta >= 0 ? "+" : "";
-        const badge = $("dauDelta");
-        badge.textContent = `较上周同日 ${sign}${delta}%`;
-        badge.className = `delta-badge ${delta >= 0 ? "pos" : "neg"}`;
-        badge.hidden = false;
-      }
-    }
-
-    const dauSeries = daily.map((d) => d.activeInstalls || 0);
-    const sparkDau = createSparkline(dauSeries, "var(--accent)");
+    const today = daily.at(-1);
+    if (!today) return;
+    $("dauVal").textContent = number.format(today.activeInstalls);
+    $("firstLaunchesVal").textContent = number.format(today.firstLaunches);
+    $("returningVal").textContent = number.format(today.activeInstalls - today.firstLaunches);
+    $("totalLaunchesVal").textContent = number.format(statsData.reportedFirstLaunches);
+    $("activityDate").textContent = today.date + "（PT）· 按成功上报的匿名安装编号统计";
+    $("activeWindows").textContent = `近 7 天活跃 ${number.format(statsData.activeInstalls7d)} 个安装，近 30 天活跃 ${number.format(statsData.activeInstalls30d)} 个安装。日活包含当天新增。`;
+    const historySelect = $("activityWindow");
+    const previous = historySelect.value;
+    const months = new Set((statsData.userHistory || []).map((row) => row.day.slice(0, 7)));
+    historySelect.replaceChildren(new Option("近 7 天", "7"), new Option("近 30 天", "30"));
+    for (const month of months) historySelect.add(new Option(month, month));
+    historySelect.value = [...historySelect.options].some((o) => o.value === previous) ? previous : "7";
+    renderActivityRows();
+    const sparkDau = createSparkline(daily.map((d) => d.activeInstalls), "var(--accent)");
     if (sparkDau) $("sparklineDau").replaceChildren(sparkDau);
-
-    // 2. WAU & Ratio
-    const wau = statsData.activeInstalls7d || 0;
-    $("wauVal").textContent = number.format(wau);
-    const mau = statsData.activeInstalls30d || 0;
-    $("mauVal").textContent = number.format(mau);
-
-    if (mau > 0) {
-      const ratio = Math.round((wau / mau) * 100);
-      const wauBadge = $("wauRatioBadge");
-      wauBadge.textContent = `7 日 / 30 日 = ${ratio}%`;
-      wauBadge.hidden = false;
-    }
-
-    // 3. MAU
-    const knownInstalls = statsData.knownInstallationInstances || 0;
-    const knownBadge = $("knownInstallsBadge");
-    knownBadge.textContent = `累计 ${number.format(knownInstalls)} 台`;
-    knownBadge.hidden = false;
-
-    // 4. First Launches (Last 7 days total)
-    const recent7Days = daily.slice(-7);
-    const firstLaunches7d = recent7Days.reduce((acc, d) => acc + (d.firstLaunches || 0), 0);
-    const downloads7d = recent7Days.reduce((acc, d) => acc + (d.desktopDownloads || 0), 0);
-    $("firstLaunchesVal").textContent = number.format(firstLaunches7d);
-
-    if (downloads7d > 0) {
-      const launchRate = Math.round((firstLaunches7d / downloads7d) * 100);
-      const launchBadge = $("launchRateBadge");
-      launchBadge.textContent = `近 7 天 首次启动 / 安装包下载 = ${launchRate}%`;
-      launchBadge.hidden = false;
-    }
 
     const firstLaunchSeries = daily.map((d) => d.firstLaunches || 0);
     const sparkFirst = createSparkline(firstLaunchSeries, "var(--text-primary)");
     if (sparkFirst) $("sparklineFirstLaunches").replaceChildren(sparkFirst);
+  }
+
+  function renderActivityRows() {
+    if (!statsData) return;
+    const scope = $("activityWindow").value;
+    const rows = scope === "7" || scope === "30"
+      ? statsData.daily.slice(-Number(scope)).reverse().map((d) => ({ day: d.date, active: d.activeInstalls, added: d.firstLaunches }))
+      : (statsData.userHistory || []).filter((r) => r.day.startsWith(scope + "-"));
+    $("activityRows").replaceChildren(...rows.map((r) => {
+      const tr = document.createElement("tr");
+      for (const text of [r.day, number.format(r.added), number.format(r.active), number.format(r.active - r.added)]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.append(td);
+      }
+      return tr;
+    }));
   }
 
   // --- Render 30-Day Trend Chart ---
@@ -310,9 +292,9 @@ import { rankRowsWithOther } from "./rank.js";
       let maxVal = 10;
       daily.forEach((d) => {
         if (visibleMetrics.activeInstalls) maxVal = Math.max(maxVal, d.activeInstalls || 0);
-        if (visibleMetrics.firstLaunches) maxVal = Math.max(maxVal, (d.firstLaunches || 0) * 4);
+        if (visibleMetrics.firstLaunches) maxVal = Math.max(maxVal, d.firstLaunches || 0);
         if (visibleMetrics.desktopDownloads) maxVal = Math.max(maxVal, d.desktopDownloads || 0);
-        if (visibleMetrics.pageViews) maxVal = Math.max(maxVal, (d.pageViews || 0) / 4);
+        if (visibleMetrics.pageViews) maxVal = Math.max(maxVal, d.pageViews || 0);
       });
       maxVal = Math.ceil(maxVal * 1.15);
 
@@ -358,8 +340,8 @@ import { rankRowsWithOther } from "./rank.js";
         }
       });
 
-      function addPath(metricKey, className, multiplier = 1) {
-        const pts = daily.map((d, i) => `${getX(i).toFixed(1)},${getY((d[metricKey] || 0) * multiplier).toFixed(1)}`);
+      function addPath(metricKey, className) {
+        const pts = daily.map((d, i) => `${getX(i).toFixed(1)},${getY(d[metricKey] || 0).toFixed(1)}`);
         const path = document.createElementNS(SVG_NS, "path");
         path.setAttribute("class", className);
         path.setAttribute("d", `M ${pts.join(" L ")}`);
@@ -367,10 +349,10 @@ import { rankRowsWithOther } from "./rank.js";
       }
 
       // Render lines in order: views (dotted), downloads (dashed), launches (solid light), active (accent)
-      if (visibleMetrics.pageViews) addPath("pageViews", "path-views", 0.25);
-      if (visibleMetrics.desktopDownloads) addPath("desktopDownloads", "path-downloads", 1);
-      if (visibleMetrics.firstLaunches) addPath("firstLaunches", "path-first", 4);
-      if (visibleMetrics.activeInstalls) addPath("activeInstalls", "path-active", 1);
+      if (visibleMetrics.pageViews) addPath("pageViews", "path-views");
+      if (visibleMetrics.desktopDownloads) addPath("desktopDownloads", "path-downloads");
+      if (visibleMetrics.firstLaunches) addPath("firstLaunches", "path-first");
+      if (visibleMetrics.activeInstalls) addPath("activeInstalls", "path-active");
 
       // Hover guide line
       const hoverLine = document.createElementNS(SVG_NS, "line");
@@ -407,7 +389,6 @@ import { rankRowsWithOther } from "./rank.js";
       const ttX = Math.min(rect.width - 180, Math.max(8, mouseX + 14));
       tooltip.style.left = `${ttX}px`;
 
-      const convText = typeof d.conversionRate === "number" ? `${(d.conversionRate * 100).toFixed(1)}%` : "—";
       tooltip.replaceChildren();
 
       const dateEl = document.createElement("div");
@@ -418,9 +399,8 @@ import { rankRowsWithOther } from "./rank.js";
       const rows = [
         ["日活 (DAU):", String(d.activeInstalls || 0)],
         ["首次启动:", String(d.firstLaunches || 0)],
-        ["安装包下载:", String(d.desktopDownloads || 0) + (d.suspectDownloads ? "（疑似异常）" : "")],
+        ["官网安装包下载:", String(d.desktopDownloads || 0) + (d.suspectDownloads ? "（疑似异常）" : "")],
         ["官网访问:", String(d.pageViews || 0)],
-        ["当日转化率:", convText],
       ];
       for (const [lbl, val] of rows) {
         const rowDiv = document.createElement("div");
@@ -539,128 +519,6 @@ import { rankRowsWithOther } from "./rank.js";
     });
   }
 
-  // --- Render source table: page views by ref vs downloads by ref ---
-  function renderSourceTable() {
-    const tbody = $("sourceTableBody");
-    if (!tbody) return;
-    const rows = Array.isArray(statsData.sourceStats) ? statsData.sourceStats : [];
-    if (rows.length === 0) {
-      const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = 4;
-      td.className = "empty-cell";
-      td.textContent = "暂无来源数据";
-      tr.appendChild(td);
-      tbody.replaceChildren(tr);
-      return;
-    }
-    const trs = rows.map((row) => {
-      const tr = document.createElement("tr");
-      const rate = typeof row.rate === "number" ? `${(row.rate * 100).toFixed(1)}%` : "—";
-      for (const value of [row.source, number.format(row.visits || 0), number.format(row.downloads || 0), rate]) {
-        const td = document.createElement("td");
-        td.textContent = String(value);
-        tr.appendChild(td);
-      }
-      return tr;
-    });
-    tbody.replaceChildren(...trs);
-  }
-
-  // --- Render Funnel & Acquisition ---
-  function renderFunnel() {
-    if (!statsData) return;
-    const homeViews = statsData.totalHomePageViews || 0;
-    const desktopDownloads = statsData.totalDesktopDownloadRequests || 0;
-    const extDownloads = statsData.totalExtensionDownloadRequests || 0;
-    const totalSiteDownloads = desktopDownloads + extDownloads;
-    const firstLaunches = statsData.reportedFirstLaunches || 0;
-
-    $("funnelHomeViews").textContent = number.format(homeViews);
-    $("funnelDownloads").textContent = number.format(totalSiteDownloads);
-    $("funnelFirstLaunches").textContent = number.format(firstLaunches);
-
-    $("funnelBar1").style.width = "100%";
-    const dlRate = homeViews > 0 ? Math.round((totalSiteDownloads / homeViews) * 1000) / 10 : 0;
-    $("funnelBar2").style.width = `${Math.min(100, Math.max(4, dlRate))}%`;
-    $("funnelDownloadRatePill").textContent = `下载请求 / 首页访问：${dlRate}%`;
-
-    const launchRate = totalSiteDownloads > 0 ? Math.round((firstLaunches / totalSiteDownloads) * 1000) / 10 : 0;
-    $("funnelBar3").style.width = `${Math.min(100, Math.max(4, launchRate))}%`;
-    $("funnelLaunchRatePill").textContent = `累计 首次启动 / 下载请求：${launchRate}%`;
-
-    if (statsData.botPageViews > 0) {
-      const botNote = $("botFilterNote");
-      botNote.textContent = `已过滤 Cloudflare 识别的 ${number.format(statsData.botPageViews)} 次爬虫请求。`;
-      botNote.hidden = false;
-    }
-
-    renderSourceTable();
-
-    // Referrers
-    const refContainer = $("referrerRankList");
-    refContainer.innerHTML = "";
-    const rawRefs = Object.entries(statsData.pageViewsByReferrer || {}).sort((a, b) => b[1] - a[1]);
-    const rankedRefs = rankRowsWithOther(rawRefs, 8);
-    const maxRef = rankedRefs[0] ? rankedRefs[0][1] : 1;
-
-    rankedRefs.forEach(([refName, count]) => {
-      const item = document.createElement("div");
-      item.className = "rank-item";
-      const pct = Math.round((count / maxRef) * 100);
-
-      const label = document.createElement("span");
-      label.className = "rank-label";
-      label.title = refName;
-      label.textContent = refName;
-
-      const barBg = document.createElement("div");
-      barBg.className = "rank-bar-bg";
-      const barFill = document.createElement("div");
-      barFill.className = "rank-bar-fill";
-      barFill.style.width = `${pct}%`;
-      barBg.appendChild(barFill);
-
-      const val = document.createElement("span");
-      val.className = "rank-val";
-      val.textContent = number.format(count);
-
-      item.append(label, barBg, val);
-      refContainer.appendChild(item);
-    });
-
-    // Countries
-    const countryContainer = $("countryRankList");
-    countryContainer.innerHTML = "";
-    const rawCountries = Object.entries(statsData.pageViewsByCountry || {}).sort((a, b) => b[1] - a[1]);
-    const rankedCountries = rankRowsWithOther(rawCountries, 8);
-    const maxCountry = rankedCountries[0] ? rankedCountries[0][1] : 1;
-
-    rankedCountries.forEach(([code, count]) => {
-      const item = document.createElement("div");
-      item.className = "rank-item";
-      const pct = Math.round((count / maxCountry) * 100);
-
-      const label = document.createElement("span");
-      label.className = "rank-label";
-      label.textContent = code;
-
-      const barBg = document.createElement("div");
-      barBg.className = "rank-bar-bg";
-      const barFill = document.createElement("div");
-      barFill.className = "rank-bar-fill";
-      barFill.style.width = `${pct}%`;
-      barBg.appendChild(barFill);
-
-      const val = document.createElement("span");
-      val.className = "rank-val";
-      val.textContent = number.format(count);
-
-      item.append(label, barBg, val);
-      countryContainer.appendChild(item);
-    });
-  }
-
   // --- Render Installation Table (Live Fetch) ---
   async function loadInstallsPage() {
     const tbody = $("installTableBody");
@@ -757,9 +615,10 @@ import { rankRowsWithOther } from "./rank.js";
       const heatDots = document.createElement("div");
       heatDots.className = "heat-dots";
       heatDots.title = `最近 7 天内活跃 ${item.activeDays7 || 0} 天`;
-      for (let i = 0; i < 7; i++) {
+      for (const { date } of (statsData.daily || []).slice(-7)) {
         const dot = document.createElement("span");
-        dot.className = `heat-dot ${i < (item.activeDays7 || 0) ? "active" : ""}`;
+        dot.className = `heat-dot ${item.activeDates?.includes(date) ? "active" : ""}`;
+        dot.title = date + (item.activeDates?.includes(date) ? " · 活跃" : " · 无上报");
         heatDots.appendChild(dot);
       }
       tdHeat.appendChild(heatDots);
@@ -770,6 +629,7 @@ import { rankRowsWithOther } from "./rank.js";
       const daysStrong = document.createElement("strong");
       daysStrong.className = "days-active-val";
       daysStrong.textContent = String(item.activeDays30 || 0);
+      daysStrong.title = (item.activeDates || []).join("、");
       tdDays.append(daysStrong, document.createTextNode(" / 30"));
 
       // Col 6: First seen
@@ -1112,8 +972,9 @@ import { rankRowsWithOther } from "./rank.js";
     const ref = String(input.value || "")
       .trim()
       .replace(/\s+/g, "_")
-      .replace(/[^A-Za-z0-9._-]/g, "")
-      .slice(0, 64);
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "")
+      .slice(0, 32);
 
     if (input.value !== ref) input.value = ref;
     const url = new URL("https://gravityport.azhuilab.com/");
@@ -1123,6 +984,17 @@ import { rankRowsWithOther } from "./rank.js";
   }
 
   // --- Initialize Dashboard ---
+  async function loadGithubSources(report) {
+    let github = null;
+    try {
+      github = await fetchJson("./github-sources.json");
+    } catch { /* Keep the independent website statistics available. */ }
+    if (statsData === report) {
+      githubData = github;
+      renderGithubSources(github, report.acquisition?.[$("sourceWindow").value]);
+    }
+  }
+
   async function loadDashboard() {
     const updatedAtEl = $("updatedAt");
     updatedAtEl.textContent = "正在读取数据…";
@@ -1152,7 +1024,8 @@ import { rankRowsWithOther } from "./rank.js";
       renderKpiCards();
       renderTrendChart();
       renderRollout();
-      renderFunnel();
+      renderSiteSources(statsData.acquisition?.[$("sourceWindow").value]);
+      loadGithubSources(statsData);
 
       // Legacy details
       if (statsData.legacy) {
@@ -1175,6 +1048,13 @@ import { rankRowsWithOther } from "./rank.js";
   function setupEventListeners() {
     $("networkReloginBtn").onclick = () => {
       window.location.reload();
+    };
+
+    $("activityWindow").onchange = renderActivityRows;
+    $("sourceWindow").onchange = () => {
+      const period = statsData?.acquisition?.[$("sourceWindow").value];
+      renderSiteSources(period);
+      if (githubData !== undefined) renderGithubSources(githubData, period);
     };
 
     // Nav switch

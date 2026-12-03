@@ -28,19 +28,12 @@ export function analyticsDayKey(timestamp) {
 
 /**
  * The `count` most recent distinct analytics day keys, oldest first (today
- * last). Walking back in 24-hour steps crosses exactly one Los Angeles
- * midnight per step, so this never skips a calendar day.
+ * last). Step through calendar dates to cover both DST transitions.
  * @param {number} nowMs Epoch milliseconds.
  * @param {number} count
  * @returns {string[]}
  */
 export function recentDayKeys(nowMs, count) {
-  const keys = [];
-  let cursor = nowMs;
-  while (keys.length < count) {
-    const key = analyticsDayKey(cursor);
-    if (keys[0] !== key) keys.unshift(key);
-    cursor -= DAY_MS;
-  }
-  return keys;
+  const today = Date.parse(analyticsDayKey(nowMs) + "T12:00:00Z");
+  return Array.from({ length: count }, (_, i) => new Date(today - (count - i - 1) * DAY_MS).toISOString().slice(0, 10));
 }

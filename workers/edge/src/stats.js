@@ -6,6 +6,7 @@
 // admin page keeps working against the old server's stats.json.
 
 import { recentDayKeys, ANALYTICS_TIME_ZONE } from "./util.js";
+import { siteAcquisition } from "./acquisition.js";
 import { classifyDownload } from "./counters.js";
 
 const HOME_PAGE_PATHS = new Set(["/", "/en/"]);
@@ -113,6 +114,10 @@ export async function buildStats(env, nowMs = Date.now()) {
   );
   const trendKeys = recentDayKeys(nowMs, 30);
   const dailyActiveRows = await all("SELECT day, install_id, first_launch FROM daily_active WHERE day >= ?", trendKeys[0]);
+  const userHistory = await all(
+    "SELECT day, active, first_installs AS added FROM daily_user_totals UNION ALL " +
+    "SELECT day, COUNT(*) AS active, SUM(first_launch) AS added FROM daily_active GROUP BY day ORDER BY day DESC"
+  );
   const downloadFileRows = await all("SELECT day, key, count FROM counters WHERE kind = 'download_file'");
   const pageRefRows = await all("SELECT key, SUM(count) AS total FROM counters WHERE kind = 'page_ref' AND day >= ? GROUP BY key", trendKeys[0]);
   const downloadRefWindowRows = await all("SELECT key, SUM(count) AS total FROM counters WHERE kind = 'download_ref' AND day >= ? GROUP BY key", trendKeys[0]);
@@ -343,6 +348,8 @@ export async function buildStats(env, nowMs = Date.now()) {
     coverageStart,
     migratedFromLegacy: imported,
     windowDays: 30,
+    userHistory,
+    acquisition: await siteAcquisition(db, trendKeys, dailyActiveRows),
     knownInstallationInstances,
     reportedFirstLaunches,
     dailyActiveInstalls: (activeByDay.get(trendKeys[trendKeys.length - 1]) || new Set()).size,

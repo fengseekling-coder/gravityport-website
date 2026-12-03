@@ -1782,3 +1782,22 @@ a {
 .network-notice[hidden] {
   display: none;
 }
+
+.source-window { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 12px; }
+.source-window select { width: auto; }
+#zone-acquisition .zone-header { flex-wrap: wrap; gap: 12px; }
+.source-summary { margin: 8px 0 16px; font-size: 14px; line-height: 1.6; color: var(--text-primary); }
+.source-note, .source-caption, .source-list, .source-detail { font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+.source-note { margin-top: 16px; }
+.source-note a { color: var(--accent); }
+.source-list > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 5px; }
+.source-list span { overflow-wrap: anywhere; }
+.source-list strong { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-bright); }
+.source-detail { margin-top: 16px; }
+.source-detail summary { cursor: pointer; color: var(--accent); }
+.source-detail h4 { margin: 16px 0 4px; }
+.source-caption { text-align: start; padding-block: 4px; }
+#zone-acquisition .modern-table { min-width: 0; }
+#zone-acquisition .panel, .user-daily { min-width: 0; }
+.user-daily .panel-header { flex-wrap: wrap; }
+#zone-acquisition, #zone-overview { scroll-margin-top: 90px; }

@@ -61,6 +61,15 @@ export async function recordTelemetry(env, url, nowMs) {
   const firstLaunch = event === "first_launch" ? 1 : 0;
   try {
     const statements = [];
+    // Read the sticky first-launch flag before updating installs, in the same
+    // atomic D1 batch. A retry on another day still counts in that day's DAU.
+    if (telemetryVersion === TELEMETRY_VERSION) {
+      statements.push(env.prepare(
+        "INSERT INTO daily_active (day, install_id, first_launch) VALUES (?, ?, " +
+        "CASE WHEN ? = 1 AND NOT EXISTS (SELECT 1 FROM installs WHERE install_id = ? AND first_launch = 1) THEN 1 ELSE 0 END) " +
+        "ON CONFLICT(day, install_id) DO UPDATE SET first_launch = MAX(daily_active.first_launch, excluded.first_launch)"
+      ).bind(analyticsDayKey(nowMs), installId, firstLaunch, installId));
+    }
     if (version !== "unknown") {
       statements.push(
         env
@@ -105,16 +114,6 @@ export async function recordTelemetry(env, url, nowMs) {
           firstLaunch
         )
     );
-    if (telemetryVersion === TELEMETRY_VERSION) {
-      statements.push(
-        env
-          .prepare(
-            "INSERT INTO daily_active (day, install_id, first_launch) VALUES (?, ?, ?) " +
-              "ON CONFLICT(day, install_id) DO UPDATE SET first_launch = MAX(daily_active.first_launch, ?)"
-          )
-          .bind(analyticsDayKey(nowMs), installId, firstLaunch, firstLaunch)
-      );
-    }
     await env.batch(statements);
   } catch {
     // Recording must never break the response.

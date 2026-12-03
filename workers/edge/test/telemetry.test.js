@@ -220,3 +220,32 @@ describe("analytics day keys", () => {
     expect(analyticsDayKey(Date.parse("2026-03-08T10:00:00Z"))).toBe("2026-03-08");
   });
 });
+
+it("counts an installation once, counts both PT days as active, and preserves per-day totals when details expire", async () => {
+  const { recordTelemetry } = await import("../src/telemetry.js");
+  const { runMaintenance } = await import("../src/maintenance.js");
+  const { buildStats } = await import("../src/stats.js");
+  await resetStats();
+  const start = Date.parse("2026-11-27T07:59:00Z");
+  const secondDay = start + 120000;
+  const send = (event, t) => recordTelemetry(env.STATS, new URL(telemetryUrl("/releases/latest.json", { ...VALID, event })), t);
+  await Promise.all([send("first_launch", start), send("first_launch", start)]);
+  await send("daily_active", start);
+  await send("first_launch", secondDay);
+  await send("daily_active", secondDay);
+  const before = await buildStats(env.STATS, secondDay);
+  expect(before.reportedFirstLaunches).toBe(1);
+  expect(before.activeInstalls7d).toBe(1);
+  expect(before.userHistory).toEqual([
+    { day: "2026-11-27", added: 0, active: 1 },
+    { day: "2026-11-26", added: 1, active: 1 },
+  ]);
+  const future = secondDay + 100 * 86400000;
+  await runMaintenance(env.STATS, future);
+  await runMaintenance(env.STATS, future);
+  const archived = await buildStats(env.STATS, future);
+  expect(archived.userHistory).toEqual(before.userHistory);
+  expect(archived.reportedFirstLaunches).toBe(1);
+  expect(archived.activeInstalls30d).toBe(0);
+  expect(await dailyRows()).toEqual([]);
+});

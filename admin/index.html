@@ -56,86 +56,94 @@
       <!-- ================= VIEW 1: OVERVIEW ================= -->
       <div class="view-panel" id="overviewView">
 
-        <!-- ZONE 1: 概览与 30 天趋势 -->
         <section class="console-zone" id="zone-overview">
+          <div class="zone-header"><div>
+            <h2 class="zone-title">用户统计</h2>
+            <p class="zone-desc" id="activityDate">按匿名安装编号去重，日期采用太平洋时间。</p>
+          </div><a class="action-btn" href="#zone-acquisition">查看流量来源 ↓</a></div>
+          <div class="kpi-grid">
+            <article class="kpi-card"><span class="kpi-label">今日新增安装</span><strong class="kpi-number" id="firstLaunchesVal">—</strong>
+              <div class="kpi-sparkline" id="sparklineFirstLaunches"></div>
+              <div class="kpi-footer"><span>首次打开 App 并成功上报</span></div>
+            </article>
+            <article class="kpi-card"><span class="kpi-label">今日活跃安装</span><strong class="kpi-number" id="dauVal">—</strong>
+              <div class="kpi-sparkline" id="sparklineDau"></div>
+              <div class="kpi-footer"><span>当天打开或持续运行并上报的安装</span></div>
+            </article>
+            <article class="kpi-card"><span class="kpi-label">今日已有安装活跃</span><strong class="kpi-number" id="returningVal">—</strong>
+              <div class="kpi-footer"><span>今日活跃中，扣除今日新增安装</span></div>
+            </article>
+            <article class="kpi-card"><span class="kpi-label">累计首次启动</span><strong class="kpi-number" id="totalLaunchesVal">—</strong>
+              <div class="kpi-footer"><span>从开始统计至今，上报过首次启动的安装</span></div>
+            </article>
+          </div>
+          <article class="panel user-daily">
+            <div class="panel-header"><div><h3 class="panel-title">每日新增与活跃</h3>
+              <p class="panel-desc" id="activeWindows">日活包含当天新增安装，每个编号每天只计一次。</p>
+            </div><label class="source-window">日期范围<select class="builder-input" id="activityWindow"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label></div>
+            <div class="table-scroll-wrap"><table class="modern-table" aria-label="逐日用户统计">
+              <thead><tr><th scope="col">日期（PT）</th><th scope="col">新增安装</th><th scope="col">日活</th><th scope="col">已有安装活跃</th></tr></thead>
+              <tbody id="activityRows"></tbody></table></div>
+            <p class="source-note">安装以首次启动上报为准。今天的数据持续更新，历史月份保留有上报日期的汇总。</p>
+          </article>
+        </section>
+
+        <section class="console-zone" id="zone-acquisition" aria-labelledby="sourceHeading">
           <div class="zone-header">
             <div>
-              <h2 class="zone-title">概览</h2>
-              <p class="zone-desc">核心活跃指标与近 30 天聚合趋势。</p>
+              <h2 class="zone-title" id="sourceHeading">流量来源</h2>
+              <p class="zone-desc" id="sourceDates">正在读取官网统计…</p>
             </div>
-            <div class="window-tag">近 30 天</div>
+            <label class="source-window">统计周期
+              <select class="builder-input" id="sourceWindow"><option value="today">今天</option><option value="week" selected>近 7 天</option><option value="month">近 30 天</option></select>
+            </label>
           </div>
-
-          <!-- 4 KPI Cards -->
-          <div class="kpi-grid">
-            <article class="kpi-card highlight">
-              <div class="kpi-top">
-                <span class="kpi-label">今日活跃 (DAU)</span>
-                <span class="delta-badge" id="dauDelta" hidden></span>
-              </div>
-              <div class="kpi-number-wrap">
-                <span class="kpi-number" id="dauVal">—</span>
-                <span class="kpi-unit">台电脑</span>
-              </div>
-              <div class="kpi-sparkline" id="sparklineDau"></div>
-              <div class="kpi-footer">
-                <span>当前统计日已上报活跃的电脑</span>
-              </div>
+          <div class="grid-2col">
+            <article class="panel">
+              <h3 class="panel-title">访客从哪里进入官网</h3>
+              <p class="source-summary" id="visitSummary">正在读取…</p>
+              <div class="source-list" id="visitSources"></div>
+              <details class="source-detail"><summary>推广链接访问与访客地区</summary>
+                <h4>链接携带的渠道标记</h4><div class="source-list" id="visitTags"></div>
+                <h4>访问地区</h4><div class="source-list" id="visitCountries"></div>
+              </details>
             </article>
-
-            <article class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-label">7 日活跃 (WAU)</span>
-                <span class="delta-badge" id="wauRatioBadge" hidden></span>
-              </div>
-              <div class="kpi-number-wrap">
-                <span class="kpi-number" id="wauVal">—</span>
-                <span class="kpi-unit">台电脑</span>
-              </div>
-              <div class="kpi-footer">
-                <span>最近 7 个统计日活跃去重</span>
-              </div>
-            </article>
-
-            <article class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-label">30 日活跃</span>
-                <span class="delta-badge" id="knownInstallsBadge" hidden></span>
-              </div>
-              <div class="kpi-number-wrap">
-                <span class="kpi-number" id="mauVal">—</span>
-                <span class="kpi-unit">台电脑</span>
-              </div>
-              <div class="kpi-footer">
-                <span>最近 30 个统计日活跃去重</span>
-              </div>
-            </article>
-
-            <article class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-label">7 日首次启动</span>
-              </div>
-              <div class="kpi-number-wrap">
-                <span class="kpi-number" id="firstLaunchesVal">—</span>
-                <span class="kpi-unit">台首次打开</span>
-              </div>
-              <div class="kpi-sparkline" id="sparklineFirstLaunches"></div>
-              <div class="kpi-footer">
-                <div class="kpi-footer-ratio">
-                  <span class="delta-badge ratio-pill" id="launchRateBadge" hidden></span>
-                </div>
-                <span>装好后第一次打开 App 的电脑数</span>
-              </div>
+            <article class="panel">
+              <h3 class="panel-title">哪些渠道带来官网安装包下载</h3>
+              <p class="source-summary" id="installerSummary">正在读取…</p>
+              <div class="source-list" id="installerSources"></div>
+              <p class="source-note" id="launchAttribution"></p>
             </article>
           </div>
+          <div class="grid-2col">
+            <article class="panel">
+              <h3 class="panel-title">安装包从哪里下载</h3>
+              <p class="source-summary" id="releaseSummary">正在读取 GitHub 发布记录…</p>
+              <div class="table-scroll-wrap">
+                <table class="modern-table"><caption class="source-caption">最近五个正式版 · 所选周期的下载请求</caption>
+                  <thead><tr><th scope="col">版本</th><th scope="col">官网本期</th><th scope="col">GitHub 本期</th><th scope="col">GitHub 累计</th></tr></thead>
+                  <tbody id="releaseRows"></tbody>
+                </table>
+              </div>
+              <p class="source-note">官网按请求日期汇总。GitHub 用当前计数减去太平洋时间零点的采样值，期内新上架的安装包从零计起。</p>
+            </article>
+            <article class="panel">
+              <h3 class="panel-title">访客从哪里进入 GitHub</h3>
+              <p class="source-summary" id="repoSummary">正在读取 GitHub 来源…</p>
+              <div class="source-list" id="repoSources"></div>
+              <p class="source-note">GitHub 提供近 14 天的主要来源网站。<a href="https://github.com/fengseekling-coder/gravityport/graphs/traffic" target="_blank" rel="noreferrer">查看仓库流量 ↗</a></p>
+            </article>
+          </div>
+        </section>
 
+        <section class="console-zone" aria-label="使用趋势">
           <!-- 30-Day Trend Chart -->
           <article class="panel chart-panel">
             <div class="panel-header">
               <div>
                 <span class="kicker">30-DAY TREND</span>
                 <h3 class="panel-title">30 天趋势</h3>
-                <p class="panel-desc">按日聚合：日活、首次启动、安装包下载（不含扩展和更新包）与官网访问。</p>
+                <p class="panel-desc">四条曲线均按当日实际数量绘制。安装包下载仅统计官网。</p>
               </div>
               <div class="chart-legend" id="chartLegend">
                 <label class="legend-item active" data-metric="activeInstalls">
@@ -148,7 +156,7 @@
                 </label>
                 <label class="legend-item active" data-metric="desktopDownloads">
                   <span class="legend-dot dot-dashed"></span>
-                  <span>安装包下载</span>
+                  <span>官网安装包下载</span>
                 </label>
                 <label class="legend-item active" data-metric="pageViews">
                   <span class="legend-dot dot-dotted"></span>
@@ -269,132 +277,12 @@
           </div>
         </section>
 
-        <!-- ZONE 3: 获客漏斗与渠道 -->
-        <section class="console-zone" id="zone-funnel">
-          <div class="zone-header">
-            <div>
-              <h2 class="zone-title">获客与渠道</h2>
-              <p class="zone-desc">官网访问到下载请求、首次启动的转化漏斗与流量来源。</p>
-            </div>
-          </div>
-
-          <div class="grid-2col">
-            <!-- Conversion Funnel Panel -->
-            <article class="panel equal-col">
-              <div class="panel-header">
-                <div>
-                  <span class="kicker">CONVERSION FUNNEL</span>
-                  <h3 class="panel-title">转化漏斗</h3>
-                </div>
-              </div>
-
-              <div class="funnel-container">
-                <div class="funnel-step">
-                  <div class="funnel-step-head">
-                    <span class="step-badge">1</span>
-                    <span class="step-name">官网首页访问</span>
-                    <strong class="step-num" id="funnelHomeViews">—</strong>
-                  </div>
-                  <div class="funnel-bar-track">
-                    <div class="funnel-bar-fill fill-1" id="funnelBar1"></div>
-                  </div>
-                </div>
-
-                <div class="funnel-connector">
-                  <span class="conversion-pill" id="funnelDownloadRatePill">下载请求 / 首页访问：—</span>
-                </div>
-
-                <div class="funnel-step">
-                  <div class="funnel-step-head">
-                    <span class="step-badge">2</span>
-                    <span class="step-name">安装包与扩展下载请求</span>
-                    <strong class="step-num" id="funnelDownloads">—</strong>
-                  </div>
-                  <div class="funnel-bar-track">
-                    <div class="funnel-bar-fill fill-2" id="funnelBar2"></div>
-                  </div>
-                </div>
-
-                <div class="funnel-connector">
-                  <span class="conversion-pill" id="funnelLaunchRatePill">累计 首次启动 / 下载请求：—</span>
-                </div>
-
-                <div class="funnel-step">
-                  <div class="funnel-step-head">
-                    <span class="step-badge">3</span>
-                    <span class="step-name">首次启动</span>
-                    <strong class="step-num" id="funnelFirstLaunches">—</strong>
-                  </div>
-                  <div class="funnel-bar-track">
-                    <div class="funnel-bar-fill fill-3" id="funnelBar3"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="subtle-note-box">
-                <p class="subtle-note">断点续传会把一次下载记成多次请求，所以转化率偏低估。</p>
-                <p class="subtle-note" id="botFilterNote" hidden>已过滤 Cloudflare 识别的爬虫请求。</p>
-              </div>
-            </article>
-
-            <!-- Channels & Geo Panel -->
-            <article class="panel equal-col">
-              <div class="panel-header">
-                <div>
-                  <span class="kicker">CHANNELS & GEOGRAPHY</span>
-                  <h3 class="panel-title">来源与地区</h3>
-                </div>
-              </div>
-
-              <div class="traffic-split-grid">
-                <div>
-                  <div class="sub-table-header">渠道来源 (Referrer / Ref)</div>
-                  <div class="bar-rank-list" id="referrerRankList"></div>
-                </div>
-
-                <div>
-                  <div class="sub-table-header">国家 / 地区 (Country)</div>
-                  <div class="bar-rank-list" id="countryRankList"></div>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- 来源：访问 → 下载 -->
-        <section class="console-zone" id="zone-source-table">
-          <article class="panel table-panel">
-            <div class="panel-header">
-              <div>
-                <span class="kicker">SOURCE → DOWNLOAD</span>
-                <h3 class="panel-title">来源：访问 → 下载</h3>
-                <p class="panel-desc" id="sourceTableDesc">近 30 天，按 ref 渠道汇总；下载次数是该渠道的全部下载（安装包、扩展、更新包）。</p>
-              </div>
-            </div>
-            <div class="table-scroll-wrap">
-              <table class="modern-table" aria-label="来源统计表格">
-                <thead>
-                  <tr>
-                    <th scope="col">来源</th>
-                    <th scope="col">访问次数</th>
-                    <th scope="col">下载次数（全部下载）</th>
-                    <th scope="col">比例</th>
-                  </tr>
-                </thead>
-                <tbody id="sourceTableBody">
-                  <tr><td colspan="4" class="empty-cell">暂无来源数据</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-        </section>
-
-        <!-- ZONE 4: 设备明细 -->
+        <!-- ZONE 4: 安装明细 -->
         <section class="console-zone" id="zone-installs">
           <div class="zone-header">
             <div>
-              <h2 class="zone-title">设备明细</h2>
-              <p class="zone-desc">按编号前缀搜索，点击行查看单机升级历程。</p>
+              <h2 class="zone-title">安装明细</h2>
+              <p class="zone-desc">按匿名安装编号查看活跃日期与版本记录。</p>
             </div>
             <div class="installs-count-label" id="installsCountLabel">共 0 台</div>
           </div>
@@ -420,7 +308,7 @@
             </div>
 
             <div class="table-scroll-wrap">
-              <table class="modern-table" aria-label="设备明细表格">
+              <table class="modern-table" aria-label="安装明细表格">
                 <thead>
                   <tr>
                     <th scope="col" class="col-uuid">编号</th>
@@ -479,7 +367,7 @@
               <div>
                 <span class="kicker">CAMPAIGN LINK</span>
                 <h3 class="panel-title">渠道链接生成器</h3>
-                <p class="panel-desc">同一个官网地址，仅追加 ref 标签用于下载请求来源统计。</p>
+                <p class="panel-desc">为每个平台、推荐人或帖子生成独立链接。后台将按标记统计官网访问与安装包下载。</p>
               </div>
             </div>
 
@@ -487,7 +375,7 @@
               <div class="input-row">
                 <label class="input-label" for="campaignRefInput">
                   <span>渠道标识</span>
-                  <input class="builder-input" id="campaignRefInput" type="text" maxlength="64" placeholder="例如 bilibili_intro">
+                  <input class="builder-input" id="campaignRefInput" type="text" maxlength="32" placeholder="例如 x_creator_1127">
                 </label>
                 <div class="presets-row">
                   <span class="presets-label">常用：</span>
