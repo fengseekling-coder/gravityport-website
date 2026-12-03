@@ -72,6 +72,7 @@ describe("buildStats download definitions", () => {
 
     const stats = await buildStats(env.STATS, Date.now());
     expect(stats.totalDesktopDownloadRequests).toBe(5);
+    expect(stats.lifetimeSiteInstallerRequests).toBe(5);
     expect(stats.totalUpdateDownloadRequests).toBe(5);
     expect(stats.totalExtensionDownloadRequests).toBe(2);
     expect(stats.totalOtherDownloadRequests).toBe(1);
@@ -80,6 +81,20 @@ describe("buildStats download definitions", () => {
     expect(stats.desktopDownloadsByFile["GravityPort-darwin-arm64-1.0.0.dmg"]).toBe(3);
     // (5 desktop + 2 extension) / 10 home page views; update zips stay out.
     expect(stats.homeToDownloadRate).toBe(0.7);
+  });
+
+  it("includes archived installer requests once while ignoring legacy daily rollups, zips and bots", async () => {
+    await resetStats();
+    const day = analyticsDayKey(Date.now());
+    const installer = "MOSA-darwin-arm64-0.2.1.dmg";
+    await seedCounter("pre-edge", "legacy_download_file", installer, 7);
+    await seedCounter("pre-edge", "legacy_download_file", "MOSA-Web-Capture-0.14.0.zip", 2);
+    await seedCounter(day, "download_all", "all", 9);
+    await seedCounter(day, "download_file", installer, 3);
+    await seedCounter(day, "bot_download", installer, 11);
+    const stats = await buildStats(env.STATS);
+    expect(stats.totalDesktopDownloadRequests).toBe(3);
+    expect(stats.lifetimeSiteInstallerRequests).toBe(10);
   });
 });
 

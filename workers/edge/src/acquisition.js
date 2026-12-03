@@ -3,6 +3,7 @@ import { analyticsDayKey } from "./util.js";
 import { classifyDownload } from "./counters.js";
 
 const REPO = "https://api.github.com/repos/fengseekling-coder/gravityport";
+const RELEASES_PATH = "/releases?per_page=100";
 
 async function github(path, token) {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "GravityPort-admin" };
@@ -14,12 +15,12 @@ async function github(path, token) {
   if (!response.ok) throw new Error(String(response.status));
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("Invalid response");
-  return rows;
+  return { rows, hasNext: /;\s*rel="next"/.test(response.headers.get("Link") || "") };
 }
 
-export function installerReleases(releases) {
+export function installerReleases(releases, limit = 5) {
   return releases.filter((r) => !r.draft && !r.prerelease && r.published_at)
-    .sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, 5)
+    .sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, limit)
     .map((r) => ({
       tag: r.tag_name, publishedAt: r.published_at,
       files: r.assets.filter((a) => classifyDownload(a.name) === "desktop")
@@ -27,8 +28,26 @@ export function installerReleases(releases) {
     }));
 }
 
-function fetchReleases() {
-  return github("/releases?per_page=100").then(installerReleases);
+async function releaseDownloads() {
+  const byTag = new Map();
+  let page = await github(RELEASES_PATH);
+  let complete = true;
+  for (let next = 2; ; next++) {
+    for (const release of installerReleases(page.rows, page.rows.length)) byTag.set(release.tag, release);
+    if (!page.hasNext) break;
+    try {
+      page = await github(RELEASES_PATH + "&page=" + next);
+    } catch {
+      // The recent releases are still usable, but a partial list has no lifetime total.
+      complete = false;
+      break;
+    }
+  }
+  const all = [...byTag.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const files = all.flatMap((release) => release.files);
+  const countsAvailable = complete && files.every((file) => Number.isSafeInteger(file.requests) && file.requests >= 0);
+  const installerRequests = countsAvailable ? files.reduce((sum, file) => sum + file.requests, 0) : null;
+  return { releases: all.slice(0, 5), installerRequests };
 }
 
 // Take one opening sample at Pacific midnight. Ignore the other UTC trigger
@@ -36,7 +55,7 @@ function fetchReleases() {
 export async function snapshotGithub(db, scheduledTime, now = Date.now()) {
   const day = analyticsDayKey(scheduledTime);
   if (day === analyticsDayKey(scheduledTime - 60000) || Math.abs(now - scheduledTime) > 5 * 60000) return;
-  const releases = await fetchReleases();
+  const releases = installerReleases((await github(RELEASES_PATH)).rows);
   const files = releases.flatMap((release) => release.files);
   if (files.length) await db.batch(files.map((f) => db.prepare(
     "INSERT OR IGNORE INTO counters (day, kind, key, count) VALUES (?, 'github_opening', ?, ?)"
@@ -44,12 +63,13 @@ export async function snapshotGithub(db, scheduledTime, now = Date.now()) {
 }
 
 export async function githubAcquisition(token) {
-  const [releases, referrers] = await Promise.allSettled([
-    fetchReleases(),
-    token ? github("/traffic/popular/referrers", token) : null,
+  const [downloads, referrers] = await Promise.allSettled([
+    releaseDownloads(),
+    token ? github("/traffic/popular/referrers", token).then((page) => page.rows) : null,
   ]);
   return {
-    releases: releases.status === "fulfilled" ? releases.value : null,
+    releases: downloads.status === "fulfilled" ? downloads.value.releases : null,
+    installerRequests: downloads.status === "fulfilled" ? downloads.value.installerRequests : null,
     referrers: referrers.status === "fulfilled" ? referrers.value : null,
     trafficStatus: !token ? "unconfigured" : referrers.status === "fulfilled" ? "ok" : "unavailable",
   };

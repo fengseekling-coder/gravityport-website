@@ -8,6 +8,7 @@ import { serveManifest } from "./manifest.js";
 import { serveDownload } from "./downloads.js";
 import { handleAdmin } from "./admin.js";
 import { snapshotGithub } from "./acquisition.js";
+import { recordWindowsUninstall } from "./uninstall.js";
 import { runMaintenance } from "./maintenance.js";
 import { applySecurityHeaders, notFoundResponse } from "./headers.js";
 
@@ -63,6 +64,7 @@ async function handleFetch(request, env, ctx) {
   }
 
   const path = url.pathname;
+  if (path === "/releases/gravityport/windows-uninstall") return recordWindowsUninstall(request, env.STATS);
   if (path.startsWith("/releases/")) return serveManifest(request, env, url, ctx);
   if (path.startsWith("/downloads/")) return serveDownload(request, env, url, ctx);
   // /api/* belongs to the gp-api Worker; the edge Worker only sees it if the

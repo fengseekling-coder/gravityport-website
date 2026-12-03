@@ -3,6 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { brokenStats, env, fetchWorker, resetStats, testEnv } from "./helpers.js";
 import { analyticsDayKey } from "../src/util.js";
+import { installDigest, recordTelemetry } from "../src/telemetry.js";
+import { recordWindowsUninstall } from "../src/uninstall.js";
+import { buildStats } from "../src/stats.js";
+import { runMaintenance } from "../src/maintenance.js";
 
 const BASE = "https://gravityport.azhuilab.com";
 const ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -11,6 +15,38 @@ function telemetryUrl(path, params) {
   const query = new URLSearchParams(params);
   return `${BASE}${path}?${query}`;
 }
+
+it("counts a known Windows removal once after archival, independently of first launches and daily activity", async () => {
+  await resetStats();
+  const endpoint = BASE + "/releases/gravityport/windows-uninstall";
+  const digest = Array.from(new Uint8Array(await installDigest(ID)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const init = { method: "POST", headers: { "X-GravityPort-Install-Digest": digest } };
+  expect((await fetchWorker(endpoint)).status).toBe(405);
+  expect((await fetchWorker(endpoint, {method: "POST"})).status).toBe(400);
+  expect((await fetchWorker(endpoint, init)).status).toBe(204);
+  const firstDay = Date.parse("2026-01-10T12:00:00Z");
+  const url = (platform) => new URL(telemetryUrl("/releases/latest.json", { ...VALID, event: "first_launch", platform }));
+  await recordTelemetry(env.STATS, url("macos"), firstDay);
+  await fetchWorker(endpoint, init);
+  expect((await buildStats(env.STATS, firstDay)).windowsReportedUninstalls).toBe(0);
+  await recordTelemetry(env.STATS, url("windows"), firstDay);
+  const later = firstDay + 100 * 86400000;
+  await runMaintenance(env.STATS, later);
+  const before = await buildStats(env.STATS, later);
+  const responses = await Promise.all([fetchWorker(endpoint, init), fetchWorker(endpoint, init)]);
+  expect(responses.map((r) => r.status)).toEqual([204, 204]);
+  const after = await buildStats(env.STATS, later);
+  expect(after.windowsReportedUninstalls).toBe(1);
+  expect(after.knownInstallationInstances).toBe(before.knownInstallationInstances);
+  expect(after.reportedFirstLaunches).toBe(before.reportedFirstLaunches);
+  expect(after.userHistory).toEqual(before.userHistory);
+  expect(await installRows()).toEqual([]);
+  const dayRow = () => env.STATS.prepare("SELECT uninstalled_day FROM windows_install_lifecycle").first();
+  const initial = await dayRow();
+  await recordTelemetry(env.STATS, url("windows"), later);
+  await recordWindowsUninstall(new Request(endpoint, init), env.STATS, later);
+  expect(await dayRow()).toEqual(initial);
+});
 
 const VALID = {
   event: "daily_active",
@@ -222,9 +258,6 @@ describe("analytics day keys", () => {
 });
 
 it("counts an installation once, counts both PT days as active, and preserves per-day totals when details expire", async () => {
-  const { recordTelemetry } = await import("../src/telemetry.js");
-  const { runMaintenance } = await import("../src/maintenance.js");
-  const { buildStats } = await import("../src/stats.js");
   await resetStats();
   const start = Date.parse("2026-11-27T07:59:00Z");
   const secondDay = start + 120000;
@@ -268,9 +301,6 @@ it("counts an installation once, counts both PT days as active, and preserves pe
 });
 
 it("credits a previously unseen first launch once after a legacy installation expires", async () => {
-  const { recordTelemetry } = await import("../src/telemetry.js");
-  const { runMaintenance } = await import("../src/maintenance.js");
-  const { buildStats } = await import("../src/stats.js");
   await resetStats();
   const start = Date.parse("2026-06-01T12:00:00Z");
   await env.STATS.prepare(
