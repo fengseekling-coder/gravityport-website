@@ -101,6 +101,7 @@ export async function resetStats() {
     env.STATS.prepare("DELETE FROM installs"),
     env.STATS.prepare("DELETE FROM daily_active"),
     env.STATS.prepare("DELETE FROM daily_user_totals"),
+    env.STATS.prepare("DELETE FROM archived_installs"),
     env.STATS.prepare("DELETE FROM counters"),
   ]);
 }

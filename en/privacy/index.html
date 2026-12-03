@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="../../site/press.css?v=20261128-guide" />
     <script src="../../site/boot.js?v=20261129-guidelang"></script>
     <script src="../../site/strings.js?v=20261128-guide" defer></script>
-    <script src="../../site/privacy-strings.js?v=20261128-guide" defer></script>
+    <script src="../../site/privacy-strings.js?v=20261203-dedup" defer></script>
     <script src="../../site/press.js?v=20261203-source" defer></script>
   </head>
   <body class="page-privacy">
@@ -104,7 +104,7 @@
               <h1 class="display" id="pp-title" data-i18n="pp.title">Privacy</h1>
               <div class="pp-intro">
                 <p class="intro__lede" data-i18n="pp.lede">GravityPort is a local library: no account, no cloud, and your library stays on your computer. This page says exactly what it reads, what it stores, and when it goes online.</p>
-                <p class="pp-updated mono" data-i18n="pp.updated">Last updated 2026-11-28</p>
+                <p class="pp-updated mono" data-i18n="pp.updated">Last updated 2026-12-03</p>
               </div>
             </div>
             <div class="keys" data-print>
@@ -154,7 +154,7 @@ GRAVITYPORT_DISABLE_TELEMETRY=1 /Applications/GravityPort.app/Contents/MacOS/Gra
 <span class='tok-dim'># macOS, also for launches from the Dock or Finder, until restart</span>
 launchctl setenv GRAVITYPORT_DISABLE_TELEMETRY 1
 <span class='tok-dim'># Windows, for every later launch</span>
-setx GRAVITYPORT_DISABLE_TELEMETRY 1</code></pre><p>On Windows, remove it under System Properties → Environment Variables to undo.</p><h3>The website and its services</h3><ul><li>This site, the installer downloads, the update manifests, the usage metrics and feedback are provided by Cloudflare. Requests pass through Cloudflare’s network, so Cloudflare sees IP addresses; we store no IP addresses, and the Workers log feature is off.</li><li>Usage metrics are kept per install ID: one row per installation (first-seen and last-seen times, platform, architecture, version, the versions it has run and when each first appeared), plus one daily-active row per day. Installations unseen for 90 days are folded into cumulative totals and deleted; daily-active rows are deleted after 32 days. Only the developer can see this data, through a signed-in admin page.</li><li>Website visits are counted daily only: the page path, the referring site’s hostname, the country and the device class. No IP addresses are stored and no cookies are set.</li><li>Downloads are counted daily per file and per source label (such as <code>ref=reddit_codex</code>); no sign-in is involved.</li></ul><p>The app downloads no models. On Windows, for some system languages, the built-in browser may download spell-check dictionary files from Google; only dictionary files are downloaded, nothing you type is sent, and Chinese-language systems download none.</p></div>
+setx GRAVITYPORT_DISABLE_TELEMETRY 1</code></pre><p>On Windows, remove it under System Properties → Environment Variables to undo.</p><h3>The website and its services</h3><ul><li>This site, the installer downloads, the update manifests, the usage metrics and feedback are provided by Cloudflare. Requests pass through Cloudflare’s network, so Cloudflare sees IP addresses; we store no IP addresses, and the Workers log feature is off.</li><li>Usage metrics record the first and latest activity, platform, architecture, and versions used and when first seen for each random install ID. Installation details are deleted after 90 days of inactivity. A one-way hash of the install ID and a flag indicating whether its first launch has been counted are retained long term to recognize returning installations and avoid double counting. Each installation counts as active once per day. Daily activity details are kept for 32 days, after which only daily totals remain. Only the developer can view these statistics through the signed-in admin page.</li><li>Website visits are counted daily only: the page path, the referring site’s hostname, the country and the device class. No IP addresses are stored and no cookies are set.</li><li>Downloads are counted daily per file and per source label (such as <code>ref=reddit_codex</code>); no sign-in is involved.</li></ul><p>The app downloads no models. On Windows, for some system languages, the built-in browser may download spell-check dictionary files from Google; only dictionary files are downloaded, nothing you type is sent, and Chinese-language systems download none.</p></div>
               </section>
               <section class="policy__sec" id="pinterest" aria-labelledby="pinterest-title">
                 <h2 id="pinterest-title" data-i18n="pp.pinterest.title">Pinterest (not yet available)</h2>

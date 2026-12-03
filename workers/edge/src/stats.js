@@ -103,7 +103,10 @@ export async function buildStats(env, nowMs = Date.now()) {
   const all = async (sql, ...values) => (await db.prepare(sql).bind(...values).all()).results || [];
   const first = async (sql, ...values) => await db.prepare(sql).bind(...values).first();
 
-  const installRows = await all("SELECT install_id, platform, arch, version, first_launch FROM installs");
+  const installRows = await all(
+    "SELECT i.install_id, i.platform, i.arch, i.version, i.first_launch, a.first_launch AS archived_first_launch " +
+    "FROM installs i LEFT JOIN archived_installs a ON a.dedup_hash = i.dedup_hash"
+  );
   const installVersionStats = await all(
     "SELECT version, MIN(first_seen_at) AS first_seen_at, COUNT(DISTINCT install_id) AS ever_reached " +
       "FROM install_versions GROUP BY version"
@@ -162,9 +165,13 @@ export async function buildStats(env, nowMs = Date.now()) {
   };
   const versionInstalls = new Map();
   const currentVersionByInstallId = new Map();
+  let liveUncountedInstalls = 0;
   let liveFirstLaunches = 0;
   for (const install of installRows) {
-    platformInstalls.set(install.platform, (platformInstalls.get(install.platform) || 0) + 1);
+    if (install.archived_first_launch == null) {
+      liveUncountedInstalls += 1;
+      platformInstalls.set(install.platform, (platformInstalls.get(install.platform) || 0) + 1);
+    }
     archInstalls.set(install.arch, (archInstalls.get(install.arch) || 0) + 1);
     if (install.platform && install.arch) {
       if (!platformArchInstalls[install.platform]) {
@@ -175,9 +182,9 @@ export async function buildStats(env, nowMs = Date.now()) {
     }
     versionInstalls.set(install.version, (versionInstalls.get(install.version) || 0) + 1);
     currentVersionByInstallId.set(install.install_id, install.version);
-    if (Number(install.first_launch)) liveFirstLaunches += 1;
+    if (Number(install.first_launch) && !Number(install.archived_first_launch)) liveFirstLaunches += 1;
   }
-  const knownInstallationInstances = installRows.length + [...folded.install_total.values()].reduce((sum, value) => sum + value, 0);
+  const knownInstallationInstances = liveUncountedInstalls + [...folded.install_total.values()].reduce((sum, value) => sum + value, 0);
   const reportedFirstLaunches = liveFirstLaunches + [...folded.install_first_launch.values()].reduce((sum, value) => sum + value, 0);
 
   const activeByDay = new Map(trendKeys.map((day) => [day, new Set()]));

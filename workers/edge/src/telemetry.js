@@ -43,7 +43,11 @@ export function parseTelemetryParams(url) {
   // Missing or unparsable telemetry_version means a legacy (v1) client; those
   // installations are still recorded but do not join the daily activity sets.
   const telemetryVersion = Number(params.get("telemetry_version")) || 1;
-  return { event, telemetryVersion, installId, platform, arch, version };
+  return { event, telemetryVersion, installId: installId.toLowerCase(), platform, arch, version };
+}
+
+export function installDigest(installId) {
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(installId.toLowerCase()));
 }
 
 /**
@@ -60,15 +64,17 @@ export async function recordTelemetry(env, url, nowMs) {
   const { installId, platform, arch, version, event, telemetryVersion } = parsed;
   const firstLaunch = event === "first_launch" ? 1 : 0;
   try {
+    const digest = await installDigest(installId);
     const statements = [];
     // Read the sticky first-launch flag before updating installs, in the same
     // atomic D1 batch. A retry on another day still counts in that day's DAU.
     if (telemetryVersion === TELEMETRY_VERSION) {
       statements.push(env.prepare(
         "INSERT INTO daily_active (day, install_id, first_launch) VALUES (?, ?, " +
-        "CASE WHEN ? = 1 AND NOT EXISTS (SELECT 1 FROM installs WHERE install_id = ? AND first_launch = 1) THEN 1 ELSE 0 END) " +
+        "CASE WHEN ? = 1 AND NOT EXISTS (SELECT 1 FROM installs WHERE install_id = ? AND first_launch = 1) " +
+        "AND NOT EXISTS (SELECT 1 FROM archived_installs WHERE dedup_hash = ? AND first_launch = 1) THEN 1 ELSE 0 END) " +
         "ON CONFLICT(day, install_id) DO UPDATE SET first_launch = MAX(daily_active.first_launch, excluded.first_launch)"
-      ).bind(analyticsDayKey(nowMs), installId, firstLaunch, installId));
+      ).bind(analyticsDayKey(nowMs), installId, firstLaunch, installId, digest));
     }
     if (version !== "unknown") {
       statements.push(
@@ -86,14 +92,14 @@ export async function recordTelemetry(env, url, nowMs) {
           // Semantics match report-usage.mjs: first_seen_at is the earliest
           // report; platform/arch/version follow the latest report (>= so a
           // same-millisecond report still wins); first_launch is sticky.
-          "INSERT INTO installs (install_id, first_seen_at, last_seen_at, platform, arch, version, first_launch) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+          "INSERT INTO installs (install_id, first_seen_at, last_seen_at, platform, arch, version, dedup_hash, first_launch) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, MAX(?, COALESCE((SELECT first_launch FROM archived_installs WHERE dedup_hash = ?), 0))) " +
             "ON CONFLICT(install_id) DO UPDATE SET " +
             "last_seen_at = CASE WHEN ? >= installs.last_seen_at THEN ? ELSE installs.last_seen_at END, " +
             "platform = CASE WHEN ? >= installs.last_seen_at THEN ? ELSE installs.platform END, " +
             "arch = CASE WHEN ? >= installs.last_seen_at THEN ? ELSE installs.arch END, " +
             "version = CASE WHEN ? >= installs.last_seen_at THEN ? ELSE installs.version END, " +
-            "first_launch = CASE WHEN installs.first_launch = 1 OR ? = 1 THEN 1 ELSE 0 END"
+            "dedup_hash = excluded.dedup_hash, first_launch = MAX(installs.first_launch, excluded.first_launch)"
         )
         .bind(
           installId,
@@ -102,7 +108,9 @@ export async function recordTelemetry(env, url, nowMs) {
           platform,
           arch,
           version,
+          digest,
           firstLaunch,
+          digest,
           nowMs,
           nowMs,
           nowMs,
@@ -110,8 +118,7 @@ export async function recordTelemetry(env, url, nowMs) {
           nowMs,
           arch,
           nowMs,
-          version,
-          firstLaunch
+          version
         )
     );
     await env.batch(statements);
