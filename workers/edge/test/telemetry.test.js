@@ -220,3 +220,75 @@ describe("analytics day keys", () => {
     expect(analyticsDayKey(Date.parse("2026-03-08T10:00:00Z"))).toBe("2026-03-08");
   });
 });
+
+it("counts an installation once, counts both PT days as active, and preserves per-day totals when details expire", async () => {
+  const { recordTelemetry } = await import("../src/telemetry.js");
+  const { runMaintenance } = await import("../src/maintenance.js");
+  const { buildStats } = await import("../src/stats.js");
+  await resetStats();
+  const start = Date.parse("2026-11-27T07:59:00Z");
+  const secondDay = start + 120000;
+  const send = (event, t) => recordTelemetry(env.STATS, new URL(telemetryUrl("/releases/latest.json", { ...VALID, event })), t);
+  await Promise.all([send("first_launch", start), send("first_launch", start)]);
+  await send("daily_active", start);
+  await send("first_launch", secondDay);
+  await send("daily_active", secondDay);
+  const before = await buildStats(env.STATS, secondDay);
+  expect(before.reportedFirstLaunches).toBe(1);
+  expect(before.activeInstalls7d).toBe(1);
+  expect(before.userHistory).toEqual([
+    { day: "2026-11-27", added: 0, active: 1 },
+    { day: "2026-11-26", added: 1, active: 1 },
+  ]);
+  const future = secondDay + 100 * 86400000;
+  await runMaintenance(env.STATS, future);
+  await runMaintenance(env.STATS, future);
+  const archived = await buildStats(env.STATS, future);
+  expect(archived.userHistory).toEqual(before.userHistory);
+  expect(archived.reportedFirstLaunches).toBe(1);
+  expect(archived.activeInstalls30d).toBe(0);
+  expect(await dailyRows()).toEqual([]);
+
+  const returnedDay = analyticsDayKey(future);
+  await Promise.all([send("first_launch", future), send("daily_active", future)]);
+  await recordTelemetry(env.STATS, new URL(telemetryUrl("/releases/latest.json", {
+    ...VALID, event: "first_launch", install_id: ID.toUpperCase(),
+  })), future);
+  const returned = await buildStats(env.STATS, future);
+  expect(returned.userHistory).toEqual([{ day: returnedDay, added: 0, active: 1 }, ...before.userHistory]);
+  expect(returned.reportedFirstLaunches).toBe(1);
+  expect(returned.knownInstallationInstances).toBe(1);
+  expect(returned.platformInstalls).toEqual(before.platformInstalls);
+  const afterSecondExpiry = future + 100 * 86400000;
+  await runMaintenance(env.STATS, afterSecondExpiry);
+  const archivedAgain = await buildStats(env.STATS, afterSecondExpiry);
+  expect(archivedAgain.userHistory).toEqual(returned.userHistory);
+  expect(archivedAgain.reportedFirstLaunches).toBe(1);
+  expect(archivedAgain.knownInstallationInstances).toBe(1);
+});
+
+it("credits a previously unseen first launch once after a legacy installation expires", async () => {
+  const { recordTelemetry } = await import("../src/telemetry.js");
+  const { runMaintenance } = await import("../src/maintenance.js");
+  const { buildStats } = await import("../src/stats.js");
+  await resetStats();
+  const start = Date.parse("2026-06-01T12:00:00Z");
+  await env.STATS.prepare(
+    "INSERT INTO installs(install_id, first_seen_at, last_seen_at, platform, first_launch) VALUES(?, ?, ?, 'macos', 0)"
+  ).bind(ID, start, start).run();
+  const returned = start + 100 * 86400000;
+  await runMaintenance(env.STATS, returned);
+  const marker = await env.STATS.prepare("SELECT length(dedup_hash) AS bytes, first_launch FROM archived_installs").first();
+  expect(marker).toEqual({ bytes: 32, first_launch: 0 });
+  for (const event of ["daily_active", "first_launch", "first_launch"]) {
+    await recordTelemetry(env.STATS, new URL(telemetryUrl("/releases/latest.json", { ...VALID, event })), returned);
+  }
+  const expectedDay = { day: analyticsDayKey(returned), added: 1, active: 1 };
+  for (const now of [returned, returned + 100 * 86400000]) {
+    await runMaintenance(env.STATS, now);
+    const stats = await buildStats(env.STATS, now);
+    expect(stats.knownInstallationInstances).toBe(1);
+    expect(stats.reportedFirstLaunches).toBe(1);
+    expect(stats.userHistory).toEqual([expectedDay]);
+  }
+});

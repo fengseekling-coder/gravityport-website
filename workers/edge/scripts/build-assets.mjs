@@ -13,5 +13,6 @@ const publicDir = path.join(edgeDir, "public");
 await rm(publicDir, { recursive: true, force: true });
 await mkdir(path.join(publicDir, "admin"), { recursive: true });
 await cp(path.join(repoRoot, "admin"), path.join(publicDir, "admin"), { recursive: true });
+await cp(path.join(repoRoot, "assets/gravityport-mark-reversed.svg"), path.join(publicDir, "admin/brand-mark.svg"));
 await cp(path.join(repoRoot, "domain-changed.html"), path.join(publicDir, "domain-changed.html"));
 console.log(`built ${path.relative(repoRoot, publicDir)}`);

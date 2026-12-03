@@ -7,6 +7,7 @@
 import { serveManifest } from "./manifest.js";
 import { serveDownload } from "./downloads.js";
 import { handleAdmin } from "./admin.js";
+import { snapshotGithub } from "./acquisition.js";
 import { runMaintenance } from "./maintenance.js";
 import { applySecurityHeaders, notFoundResponse } from "./headers.js";
 
@@ -84,7 +85,8 @@ export default {
    * @param {Env} env
    * @returns {Promise<void>}
    */
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
+    if (event.cron === "0 7,8 * * *") return snapshotGithub(env.STATS, event.scheduledTime);
     await runMaintenance(env.STATS);
   },
 };

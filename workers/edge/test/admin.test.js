@@ -80,6 +80,7 @@ describe("admin behind Cloudflare Access", () => {
 
   it("rejects missing, malformed and badly-signed tokens with 403", async () => {
     expect((await adminFetch("/admin/", null)).status).toBe(403);
+    expect((await adminFetch("/admin/github-sources.json", null)).status).toBe(403);
     expect((await adminFetch("/admin/", "garbage")).status).toBe(403);
     expect((await adminFetch("/admin/", "a.b")).status).toBe(403);
     const forged = await makeToken(otherKey, claims);
@@ -118,10 +119,12 @@ describe("admin behind Cloudflare Access", () => {
     expect(index.headers.get("cache-control")).toBe("no-store, private");
     expect(index.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive");
 
-    const script = await adminFetch("/admin/app.js", token);
-    expect(script.status).toBe(200);
-    expect(script.headers.get("content-type")).toContain("javascript");
-    expect(script.headers.get("cache-control")).toBe("no-store, private");
+    for (const [asset, type] of [["app.js", "javascript"], ["trend.js", "javascript"], ["brand-mark.svg", "image/svg+xml"]]) {
+      const response = await adminFetch("/admin/" + asset, token);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain(type);
+      expect(response.headers.get("cache-control")).toBe("no-store, private");
+    }
   });
 
   it("a valid token gets a computed stats.json", async () => {

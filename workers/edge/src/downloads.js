@@ -8,7 +8,7 @@ import { objectKeyFromPath } from "./keys.js";
 import { applySecurityHeaders, methodNotAllowedResponse, notFoundResponse } from "./headers.js";
 import { ifNoneMatchSatisfied } from "./conditional.js";
 import { analyticsDayKey } from "./util.js";
-import { counterUpsert } from "./counters.js";
+import { classifyDownload, counterUpsert } from "./counters.js";
 import { isBotUserAgent } from "./bots.js";
 
 const CACHE_CONTROL = "public, max-age=86400, must-revalidate";
@@ -79,20 +79,19 @@ export async function recordDownload(env, key, url, nowMs, userAgent = null) {
   const ref = url.searchParams.get("ref") || "direct";
   const day = analyticsDayKey(nowMs);
   try {
-    await env.batch([
-      env
-        .prepare(
-          "INSERT INTO counters (day, kind, key, count) VALUES (?, 'download_file', ?, ?) " +
-            "ON CONFLICT(day, kind, key) DO UPDATE SET count = count + ?"
-        )
-        .bind(day, file, 1, 1),
-      env
-        .prepare(
-          "INSERT INTO counters (day, kind, key, count) VALUES (?, 'download_ref', ?, ?) " +
-            "ON CONFLICT(day, kind, key) DO UPDATE SET count = count + ?"
-        )
-        .bind(day, ref, 1, 1),
-    ]);
+    const statements = [
+      counterUpsert(env, day, "download_file", file, 1),
+      counterUpsert(env, day, "download_ref", ref, 1),
+    ];
+    if (classifyDownload(file) === "desktop") {
+      const tag = url.searchParams.get("ref");
+      const via = url.searchParams.get("via");
+      let source = "unknown";
+      if (tag) source = "tag:" + (tag.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32) || "other");
+      else if (["github", "x", "google", "bing", "reddit", "bilibili", "sspai", "xiaohongshu"].includes(via)) source = "site:" + via;
+      statements.push(counterUpsert(env, day, "desktop_ref", source, 1));
+    }
+    await env.batch(statements);
   } catch {
     // Recording must never break the response.
   }

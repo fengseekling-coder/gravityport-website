@@ -18,12 +18,32 @@
     return REF_PATTERN.test(value) ? value : "";
   }
 
+  // Only a public service label travels with the download, never a referrer URL.
+  const referralHosts = new Map([
+    ["github.com", "github"], ["t.co", "x"], ["x.com", "x"], ["twitter.com", "x"],
+    ["google.com", "google"], ["bing.com", "bing"], ["reddit.com", "reddit"],
+    ["bilibili.com", "bilibili"], ["sspai.com", "sspai"], ["xiaohongshu.com", "xiaohongshu"],
+  ]);
+  function referralSite(referrer, search) {
+    const forwarded = new URLSearchParams(search).get("via");
+    if (forwarded && [...referralHosts.values()].includes(forwarded)) return forwarded;
+    try {
+      const url = new URL(referrer);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+      for (const [domain, label] of referralHosts) {
+        if (url.hostname === domain || url.hostname.endsWith("." + domain)) return label;
+      }
+    } catch { /* No external referrer available. */ }
+    return "";
+  }
+
   // The download link with the page's tag on it, so the server log counts the download under that channel.
-  function withRef(href, ref, base) {
-    if (!href || !ref) return href;
+  function withRef(href, ref, base, via = "") {
+    if (!href || (!ref && !via)) return href;
     try {
       const url = new URL(href, base || undefined);
-      url.searchParams.set("ref", ref);
+      if (ref) url.searchParams.set("ref", ref);
+      else url.searchParams.set("via", via);
       return url.href;
     } catch (e) {
       return href;
@@ -49,13 +69,14 @@
 
   // The address a phone reader copies to open on a computer: this page, at the download sheet, with a channel tag.
   // Other query parameters (chat apps add their own) are dropped.
-  function handoffUrl(pageHref, ref) {
+  function handoffUrl(pageHref, ref, via = "") {
     const url = new URL(pageHref);
     url.search = "";
-    url.searchParams.set("ref", ref || HANDOFF_REF);
+    if (via && !ref) url.searchParams.set("via", via);
+    else url.searchParams.set("ref", ref || HANDOFF_REF);
     url.hash = "download";
     return url.href;
   }
 
-  window.GP_DOWNLOAD_LINKS = Object.freeze({ campaignRef, withRef, isHandheld, handoffUrl, preferredMacChip });
+  window.GP_DOWNLOAD_LINKS = Object.freeze({ campaignRef, referralSite, withRef, isHandheld, handoffUrl, preferredMacChip });
 })();

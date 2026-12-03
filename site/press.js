@@ -974,6 +974,7 @@
   const links = window.GP_DOWNLOAD_LINKS || null;
   // A campaign link (?ref=…) passes its tag on to the download, so the stats panel counts downloads per channel.
   const pageRef = links ? links.campaignRef(location.search) : "";
+  const via = links?.referralSite?.(document.referrer, location.search) || "";
   let release = null;
   // Which chip this Mac most likely runs: Apple silicon until the browser confirms
   // Intel (see the userAgentData check below the feed). Never guessed from the UA string.
@@ -990,7 +991,7 @@
   function setDownload(kind, url) {
     $$(`[data-download="${kind}"]`).forEach((a) => {
       if (downloadsEnabled && url) {
-        a.href = links ? links.withRef(fromSite(url), pageRef) : fromSite(url);
+        a.href = links ? links.withRef(fromSite(url), pageRef, location.href, via) : fromSite(url);
         a.removeAttribute("aria-disabled");
         a.classList.remove("is-pending");
       } else {
@@ -1063,7 +1064,7 @@
     // it only walks to the download sheet, never to a file that does not exist.
     $$('[data-download="macAlt"]').forEach((a) => {
       const url = chipDownload(otherChip(defaultChip));
-      a.href = url ? (links ? links.withRef(fromSite(url), pageRef) : fromSite(url)) : "#download";
+      a.href = url ? (links ? links.withRef(fromSite(url), pageRef, location.href, via) : fromSite(url)) : "#download";
     });
     $$('[data-download="macAlt"][data-i18n]').forEach((el) => {
       const key = defaultChip === "x64" ? "hero.ctaAltApple" : "hero.ctaAltIntel";
@@ -1179,7 +1180,7 @@
   const handoff = $("[data-handoff-dialog]");
   const handheld = Boolean(links) && links.isHandheld(navigator.userAgent, navigator.maxTouchPoints, navigator.userAgentData && navigator.userAgentData.mobile);
   if (handoff && handheld && typeof handoff.showModal === "function") {
-    const address = links.handoffUrl(location.href, pageRef);
+    const address = links.handoffUrl(location.href, pageRef, via);
     const urlBox = $("[data-handoff-url]", handoff);
     const status = $("[data-handoff-status]", handoff);
     const anyway = $("[data-handoff-anyway]", handoff);

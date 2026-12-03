@@ -6,6 +6,7 @@
 // admin page keeps working against the old server's stats.json.
 
 import { recentDayKeys, ANALYTICS_TIME_ZONE } from "./util.js";
+import { siteAcquisition } from "./acquisition.js";
 import { classifyDownload } from "./counters.js";
 
 const HOME_PAGE_PATHS = new Set(["/", "/en/"]);
@@ -102,7 +103,10 @@ export async function buildStats(env, nowMs = Date.now()) {
   const all = async (sql, ...values) => (await db.prepare(sql).bind(...values).all()).results || [];
   const first = async (sql, ...values) => await db.prepare(sql).bind(...values).first();
 
-  const installRows = await all("SELECT install_id, platform, arch, version, first_launch FROM installs");
+  const installRows = await all(
+    "SELECT i.install_id, i.platform, i.arch, i.version, i.first_launch, a.first_launch AS archived_first_launch " +
+    "FROM installs i LEFT JOIN archived_installs a ON a.dedup_hash = i.dedup_hash"
+  );
   const installVersionStats = await all(
     "SELECT version, MIN(first_seen_at) AS first_seen_at, COUNT(DISTINCT install_id) AS ever_reached " +
       "FROM install_versions GROUP BY version"
@@ -113,6 +117,10 @@ export async function buildStats(env, nowMs = Date.now()) {
   );
   const trendKeys = recentDayKeys(nowMs, 30);
   const dailyActiveRows = await all("SELECT day, install_id, first_launch FROM daily_active WHERE day >= ?", trendKeys[0]);
+  const userHistory = await all(
+    "SELECT day, active, first_installs AS added FROM daily_user_totals UNION ALL " +
+    "SELECT day, COUNT(*) AS active, SUM(first_launch) AS added FROM daily_active GROUP BY day ORDER BY day DESC"
+  );
   const downloadFileRows = await all("SELECT day, key, count FROM counters WHERE kind = 'download_file'");
   const pageRefRows = await all("SELECT key, SUM(count) AS total FROM counters WHERE kind = 'page_ref' AND day >= ? GROUP BY key", trendKeys[0]);
   const downloadRefWindowRows = await all("SELECT key, SUM(count) AS total FROM counters WHERE kind = 'download_ref' AND day >= ? GROUP BY key", trendKeys[0]);
@@ -157,9 +165,13 @@ export async function buildStats(env, nowMs = Date.now()) {
   };
   const versionInstalls = new Map();
   const currentVersionByInstallId = new Map();
+  let liveUncountedInstalls = 0;
   let liveFirstLaunches = 0;
   for (const install of installRows) {
-    platformInstalls.set(install.platform, (platformInstalls.get(install.platform) || 0) + 1);
+    if (install.archived_first_launch == null) {
+      liveUncountedInstalls += 1;
+      platformInstalls.set(install.platform, (platformInstalls.get(install.platform) || 0) + 1);
+    }
     archInstalls.set(install.arch, (archInstalls.get(install.arch) || 0) + 1);
     if (install.platform && install.arch) {
       if (!platformArchInstalls[install.platform]) {
@@ -170,9 +182,9 @@ export async function buildStats(env, nowMs = Date.now()) {
     }
     versionInstalls.set(install.version, (versionInstalls.get(install.version) || 0) + 1);
     currentVersionByInstallId.set(install.install_id, install.version);
-    if (Number(install.first_launch)) liveFirstLaunches += 1;
+    if (Number(install.first_launch) && !Number(install.archived_first_launch)) liveFirstLaunches += 1;
   }
-  const knownInstallationInstances = installRows.length + [...folded.install_total.values()].reduce((sum, value) => sum + value, 0);
+  const knownInstallationInstances = liveUncountedInstalls + [...folded.install_total.values()].reduce((sum, value) => sum + value, 0);
   const reportedFirstLaunches = liveFirstLaunches + [...folded.install_first_launch.values()].reduce((sum, value) => sum + value, 0);
 
   const activeByDay = new Map(trendKeys.map((day) => [day, new Set()]));
@@ -343,6 +355,8 @@ export async function buildStats(env, nowMs = Date.now()) {
     coverageStart,
     migratedFromLegacy: imported,
     windowDays: 30,
+    userHistory,
+    acquisition: await siteAcquisition(db, trendKeys, dailyActiveRows),
     knownInstallationInstances,
     reportedFirstLaunches,
     dailyActiveInstalls: (activeByDay.get(trendKeys[trendKeys.length - 1]) || new Set()).size,
