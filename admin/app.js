@@ -1,9 +1,11 @@
 // GravityPort Admin Console Controller
+import { setupTrendChart } from "./trend.js";
 import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
 (function () {
   const $ = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat("zh-CN");
+  const formatCount = (count) => Number.isFinite(count) ? number.format(count) : "—";
 
   // Pacific Time (America/Los_Angeles) formatters
   const pacificDateTimeParts = new Intl.DateTimeFormat("en-US", {
@@ -127,32 +129,35 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
   let activeFeedbackKind = "all";
   const diagnosticsCache = new Map();
 
-  // --- Route Switcher (Single-Page View Toggling) ---
-  function updateRoute() {
-    const isFeedback = window.location.hash === "#feedback";
-    const overviewEl = $("overviewView");
-    const feedbackEl = $("feedbackView");
-    const navOverviewBtn = $("navOverviewBtn");
-    const navFeedbackBtn = $("navFeedbackBtn");
+  const renderTrendChart = setupTrendChart();
+  const views = { overview: "overviewView", sources: "sourcesView", installs: "installsView", feedback: "feedbackView" };
+  const oldSections = { "zone-overview": "overview", "zone-recent-feedback": "overview", "zone-acquisition": "sources",
+    "zone-link-builder": "sources", "zone-rollout": "installs", "zone-installs": "installs" };
 
-    if (isFeedback) {
-      overviewEl.hidden = true;
-      feedbackEl.hidden = false;
-      navOverviewBtn.classList.remove("active");
-      navFeedbackBtn.classList.add("active");
-      window.scrollTo(0, 0);
-      loadAllFeedbackPage(true);
-    } else {
-      overviewEl.hidden = false;
-      feedbackEl.hidden = true;
-      navOverviewBtn.classList.add("active");
-      navFeedbackBtn.classList.remove("active");
-    }
+  function openCampaignDialog() {
+    if (!$("campaignDialog").open) $("campaignDialog").showModal();
+    $("campaignRefInput").focus();
   }
 
+  function updateRoute(event) {
+    const hash = window.location.hash.slice(1);
+    const target = Object.hasOwn(oldSections, hash) ? oldSections[hash] : hash;
+    const route = Object.hasOwn(views, target) ? target : "overview";
+    for (const [key, id] of Object.entries(views)) $(id).hidden = key !== route;
+    for (const link of document.querySelectorAll(".nav-tab")) {
+      if (link.hash === "#" + route) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    const heading = $(views[route]).querySelector("h1");
+    document.title = heading.textContent + " · GravityPort";
+    if ($("campaignDialog").open) $("campaignDialog").close();
+    if (event) heading.focus({ preventScroll: true });
+    if (Object.hasOwn(oldSections, hash) && $(hash)) $(hash).scrollIntoView();
+    else window.scrollTo(0, 0);
+    if (hash === "zone-link-builder") openCampaignDialog();
+    if (route === "feedback") loadAllFeedbackPage(true);
+  }
   window.addEventListener("hashchange", updateRoute);
-
-  const SVG_NS = "http://www.w3.org/2000/svg";
 
   function createLoadingRow(message, colspan = 8) {
     const tr = document.createElement("tr");
@@ -171,52 +176,21 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     return div;
   }
 
-  // --- Render KPI Cards & Sparklines ---
-  function createSparkline(dataValues, strokeColor, isDashed = false) {
-    if (!dataValues || dataValues.length < 2) return null;
-    const w = 240;
-    const h = 28;
-    const min = Math.min(...dataValues);
-    const max = Math.max(...dataValues);
-    const range = max - min || 1;
-
-    const points = dataValues.map((val, idx) => {
-      const x = (idx / (dataValues.length - 1)) * w;
-      const y = h - ((val - min) / range) * (h - 6) - 3;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
-
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("class", "sparkline-svg");
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.setAttribute("preserveAspectRatio", "none");
-
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", `M ${points.join(" L ")}`);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", strokeColor);
-    path.setAttribute("stroke-width", "1.8");
-    if (isDashed) path.setAttribute("stroke-dasharray", "3 3");
-    path.setAttribute("vector-effect", "non-scaling-stroke");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-
-    svg.appendChild(path);
-    return svg;
-  }
-
   function renderKpiCards() {
-    if (!statsData) return;
-    const daily = Array.isArray(statsData.daily) ? statsData.daily : [];
-
+    const daily = statsData.daily || [];
     const today = daily.at(-1);
-    if (!today) return;
-    $("dauVal").textContent = number.format(today.activeInstalls);
-    $("firstLaunchesVal").textContent = number.format(today.firstLaunches);
-    $("returningVal").textContent = number.format(today.activeInstalls - today.firstLaunches);
-    $("totalLaunchesVal").textContent = number.format(statsData.reportedFirstLaunches);
-    $("activityDate").textContent = today.date + "（PT）· 按成功上报的匿名安装编号统计";
-    $("activeWindows").textContent = `近 7 天活跃 ${number.format(statsData.activeInstalls7d)} 个安装，近 30 天活跃 ${number.format(statsData.activeInstalls30d)} 个安装。日活包含当天新增。`;
+    const active = today?.activeInstalls;
+    const added = today?.firstLaunches;
+    const returning = Number.isFinite(active) && Number.isFinite(added) ? active - added : null;
+    $("dauVal").textContent = formatCount(active);
+    $("firstLaunchesVal").textContent = formatCount(added);
+    $("returningVal").textContent = formatCount(returning);
+    $("totalLaunchesVal").textContent = formatCount(statsData.reportedFirstLaunches);
+    $("weeklyVal").textContent = formatCount(statsData.activeInstalls7d);
+    $("monthlyVal").textContent = formatCount(statsData.activeInstalls30d);
+    $("mixNew").style.width = (active && returning !== null ? added / active * 100 : 0) + "%";
+    $("mixReturning").style.width = (active && returning !== null ? returning / active * 100 : 0) + "%";
+    $("activityDate").textContent = today ? today.date + " · 太平洋时间（PT） · 按匿名安装编号去重" : "暂无每日统计记录";
     const historySelect = $("activityWindow");
     const previous = historySelect.value;
     const months = new Set((statsData.userHistory || []).map((row) => row.day.slice(0, 7)));
@@ -224,201 +198,28 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     for (const month of months) historySelect.add(new Option(month, month));
     historySelect.value = [...historySelect.options].some((o) => o.value === previous) ? previous : "7";
     renderActivityRows();
-    const sparkDau = createSparkline(daily.map((d) => d.activeInstalls), "var(--accent)");
-    if (sparkDau) $("sparklineDau").replaceChildren(sparkDau);
-
-    const firstLaunchSeries = daily.map((d) => d.firstLaunches || 0);
-    const sparkFirst = createSparkline(firstLaunchSeries, "var(--text-primary)");
-    if (sparkFirst) $("sparklineFirstLaunches").replaceChildren(sparkFirst);
   }
 
   function renderActivityRows() {
     if (!statsData) return;
     const scope = $("activityWindow").value;
     const rows = scope === "7" || scope === "30"
-      ? statsData.daily.slice(-Number(scope)).reverse().map((d) => ({ day: d.date, active: d.activeInstalls, added: d.firstLaunches }))
+      ? (statsData.daily || []).slice(-Number(scope)).reverse().map((d) => ({ day: d.date, active: d.activeInstalls, added: d.firstLaunches }))
       : (statsData.userHistory || []).filter((r) => r.day.startsWith(scope + "-"));
+    if (!rows.length) {
+      $("activityRows").replaceChildren(createLoadingRow("所选日期范围暂无上报", 4));
+      return;
+    }
     $("activityRows").replaceChildren(...rows.map((r) => {
       const tr = document.createElement("tr");
-      for (const text of [r.day, number.format(r.added), number.format(r.active), number.format(r.active - r.added)]) {
+      const returning = Number.isFinite(r.active) && Number.isFinite(r.added) ? r.active - r.added : null;
+      for (const text of [r.day, formatCount(r.active), formatCount(r.added), formatCount(returning)]) {
         const td = document.createElement("td");
         td.textContent = text;
         tr.append(td);
       }
       return tr;
     }));
-  }
-
-  // --- Render 30-Day Trend Chart ---
-  function renderTrendChart() {
-    if (!statsData) return;
-    const daily = Array.isArray(statsData.daily) ? statsData.daily : [];
-    if (daily.length === 0) return;
-
-    const svg = $("mainTrendSvg");
-    const container = $("trendChartContainer");
-    const tooltip = $("chartTooltip");
-    const legendItems = document.querySelectorAll("#chartLegend .legend-item");
-
-    const width = 1000;
-    const height = 260;
-    const padLeft = 40;
-    const padRight = 20;
-    const padTop = 20;
-    const padBottom = 28;
-    const plotW = width - padLeft - padRight;
-    const plotH = height - padTop - padBottom;
-
-    const visibleMetrics = {
-      activeInstalls: true,
-      firstLaunches: true,
-      desktopDownloads: true,
-      pageViews: true,
-    };
-
-    legendItems.forEach((item) => {
-      item.onclick = () => {
-        const metric = item.dataset.metric;
-        visibleMetrics[metric] = !visibleMetrics[metric];
-        item.classList.toggle("active", visibleMetrics[metric]);
-        draw();
-      };
-    });
-
-    function draw() {
-      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      svg.replaceChildren();
-
-      let maxVal = 10;
-      daily.forEach((d) => {
-        if (visibleMetrics.activeInstalls) maxVal = Math.max(maxVal, d.activeInstalls || 0);
-        if (visibleMetrics.firstLaunches) maxVal = Math.max(maxVal, d.firstLaunches || 0);
-        if (visibleMetrics.desktopDownloads) maxVal = Math.max(maxVal, d.desktopDownloads || 0);
-        if (visibleMetrics.pageViews) maxVal = Math.max(maxVal, d.pageViews || 0);
-      });
-      maxVal = Math.ceil(maxVal * 1.15);
-
-      const xStep = plotW / (daily.length - 1);
-      const getX = (i) => padLeft + i * xStep;
-      const getY = (val) => padTop + plotH - (val / maxVal) * plotH;
-
-      // Grid lines & Y axis numbers
-      for (let g = 0; g <= 4; g++) {
-        const val = Math.round((maxVal / 4) * g);
-        const yPos = getY(val);
-
-        const line = document.createElementNS(SVG_NS, "line");
-        line.setAttribute("class", "chart-grid-line");
-        line.setAttribute("x1", String(padLeft));
-        line.setAttribute("y1", String(yPos));
-        line.setAttribute("x2", String(width - padRight));
-        line.setAttribute("y2", String(yPos));
-        svg.appendChild(line);
-
-        const text = document.createElementNS(SVG_NS, "text");
-        text.setAttribute("class", "chart-axis-text");
-        text.setAttribute("x", String(padLeft - 6));
-        text.setAttribute("y", String(yPos + 3));
-        text.setAttribute("text-anchor", "end");
-        text.textContent = String(val);
-        svg.appendChild(text);
-      }
-
-      // X dates
-      daily.forEach((d, i) => {
-        if (i % 5 === 0 || i === daily.length - 1) {
-          const xPos = getX(i);
-          const parts = d.date.split("-");
-          const label = `${parts[1]}/${parts[2]}`;
-          const text = document.createElementNS(SVG_NS, "text");
-          text.setAttribute("class", "chart-axis-text");
-          text.setAttribute("x", String(xPos));
-          text.setAttribute("y", String(height - 6));
-          text.setAttribute("text-anchor", "middle");
-          text.textContent = label;
-          svg.appendChild(text);
-        }
-      });
-
-      function addPath(metricKey, className) {
-        const pts = daily.map((d, i) => `${getX(i).toFixed(1)},${getY(d[metricKey] || 0).toFixed(1)}`);
-        const path = document.createElementNS(SVG_NS, "path");
-        path.setAttribute("class", className);
-        path.setAttribute("d", `M ${pts.join(" L ")}`);
-        svg.appendChild(path);
-      }
-
-      // Render lines in order: views (dotted), downloads (dashed), launches (solid light), active (accent)
-      if (visibleMetrics.pageViews) addPath("pageViews", "path-views");
-      if (visibleMetrics.desktopDownloads) addPath("desktopDownloads", "path-downloads");
-      if (visibleMetrics.firstLaunches) addPath("firstLaunches", "path-first");
-      if (visibleMetrics.activeInstalls) addPath("activeInstalls", "path-active");
-
-      // Hover guide line
-      const hoverLine = document.createElementNS(SVG_NS, "line");
-      hoverLine.setAttribute("id", "trendHoverLine");
-      hoverLine.setAttribute("class", "chart-hover-line");
-      hoverLine.setAttribute("x1", "0");
-      hoverLine.setAttribute("y1", String(padTop));
-      hoverLine.setAttribute("x2", "0");
-      hoverLine.setAttribute("y2", String(height - padBottom));
-      hoverLine.setAttribute("display", "none");
-      svg.appendChild(hoverLine);
-    }
-
-    draw();
-
-    container.onmousemove = (e) => {
-      const rect = container.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const plotRatio = (mouseX - (padLeft / width) * rect.width) / ((plotW / width) * rect.width);
-      const clampedRatio = Math.max(0, Math.min(1, plotRatio));
-      const idx = Math.min(daily.length - 1, Math.max(0, Math.round(clampedRatio * (daily.length - 1))));
-      const d = daily[idx];
-      if (!d) return;
-
-      const guideLine = document.getElementById("trendHoverLine");
-      if (guideLine) {
-        const gx = padLeft + idx * (plotW / (daily.length - 1));
-        guideLine.setAttribute("x1", gx);
-        guideLine.setAttribute("x2", gx);
-        guideLine.setAttribute("display", "inline");
-      }
-
-      tooltip.hidden = false;
-      const ttX = Math.min(rect.width - 180, Math.max(8, mouseX + 14));
-      tooltip.style.left = `${ttX}px`;
-
-      tooltip.replaceChildren();
-
-      const dateEl = document.createElement("div");
-      dateEl.className = "tooltip-date";
-      dateEl.textContent = d.date;
-      tooltip.appendChild(dateEl);
-
-      const rows = [
-        ["日活 (DAU):", String(d.activeInstalls || 0)],
-        ["首次启动:", String(d.firstLaunches || 0)],
-        ["官网安装包下载:", String(d.desktopDownloads || 0) + (d.suspectDownloads ? "（疑似异常）" : "")],
-        ["官网访问:", String(d.pageViews || 0)],
-      ];
-      for (const [lbl, val] of rows) {
-        const rowDiv = document.createElement("div");
-        rowDiv.className = "tooltip-row";
-        const lblSpan = document.createElement("span");
-        lblSpan.textContent = lbl;
-        const valStrong = document.createElement("strong");
-        valStrong.textContent = val;
-        rowDiv.append(lblSpan, valStrong);
-        tooltip.appendChild(rowDiv);
-      }
-    };
-
-    container.onmouseleave = () => {
-      tooltip.hidden = true;
-      const guideLine = document.getElementById("trendHoverLine");
-      if (guideLine) guideLine.setAttribute("display", "none");
-    };
   }
 
   // --- Render Rollout & Platform ---
@@ -428,12 +229,15 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
     if (rollout.length > 0) {
       const hero = rollout[0];
-      $("rolloutHeroVersionTag").textContent = `主推: v${hero.version}`;
+      $("rolloutHeroVersionTag").textContent = `v${hero.version}`;
       const ratePct = Math.round((hero.shareOfActive7d || 0) * 1000) / 10;
       $("rolloutHeroRate").textContent = `${ratePct}%`;
       $("rolloutHeroInstalls").textContent = `${hero.currentInstalls} 台`;
       $("rolloutHeroEver").textContent = `${hero.everReached} 台`;
       $("rolloutProgressBar").style.width = `${Math.min(100, ratePct)}%`;
+    } else {
+      for (const id of ["rolloutHeroVersionTag", "rolloutHeroRate", "rolloutHeroInstalls", "rolloutHeroEver"]) $(id).textContent = "—";
+      $("rolloutProgressBar").style.width = "0%";
     }
 
     const versionList = $("versionList");
@@ -451,7 +255,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       barWrap.className = "ver-bar-wrap";
       const barFill = document.createElement("div");
       barFill.className = `ver-bar-fill ${index === 0 ? "" : "dim"}`;
-      barFill.style.width = `${Math.max(3, share)}%`;
+      barFill.style.width = `${Math.max(0, share)}%`;
       barWrap.appendChild(barFill);
 
       const numSpan = document.createElement("span");
@@ -520,7 +324,9 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
   }
 
   // --- Render Installation Table (Live Fetch) ---
+  let installsRequest = 0;
   async function loadInstallsPage() {
+    const request = ++installsRequest;
     const tbody = $("installTableBody");
     tbody.replaceChildren(createLoadingRow("正在读取数据…", 8));
 
@@ -534,17 +340,19 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       const data = await fetchJson(`./installs.json?${params.toString()}`);
       if (!data) return;
 
+      if (request !== installsRequest) return;
       installsTotal = data.total || 0;
       installsPageSize = data.pageSize || 50;
       const items = Array.isArray(data.items) ? data.items : [];
 
-      renderInstallsTableRows(items);
+      renderInstallsTableRows(items, request);
     } catch (err) {
+      if (request !== installsRequest) return;
       tbody.replaceChildren(createLoadingRow(`读取设备明细失败：${err.message}`, 8));
     }
   }
 
-  function renderInstallsTableRows(items) {
+  function renderInstallsTableRows(items, request) {
     const tbody = $("installTableBody");
     tbody.innerHTML = "";
 
@@ -586,12 +394,11 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       copyBtn.textContent = "复制";
       copyBtn.onclick = (e) => {
         e.stopPropagation();
-        navigator.clipboard.writeText(item.installId).then(() => {
-          showToast(`已复制编号：${shortId}`);
-        });
+        navigator.clipboard?.writeText(item.installId).then(() => showToast("已复制安装编号")).catch(() => showToast("复制失败，可展开版本记录选取完整编号"));
+        if (!navigator.clipboard) showToast("可展开版本记录选取完整编号");
       };
       uuidCell.append(uuidSpan, copyBtn);
-      tdUuid.appendChild(uuidCell);
+      tdUuid.append(uuidCell);
 
       // Col 2: Platform
       const tdPlat = document.createElement("td");
@@ -615,6 +422,8 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       const heatDots = document.createElement("div");
       heatDots.className = "heat-dots";
       heatDots.title = `最近 7 天内活跃 ${item.activeDays7 || 0} 天`;
+      heatDots.setAttribute("role", "img");
+      heatDots.setAttribute("aria-label", heatDots.title);
       for (const { date } of (statsData.daily || []).slice(-7)) {
         const dot = document.createElement("span");
         dot.className = `heat-dot ${item.activeDates?.includes(date) ? "active" : ""}`;
@@ -651,14 +460,18 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       // Col 8: Toggle
       const tdToggle = document.createElement("td");
       tdToggle.className = "col-toggle";
-      const arrowSpan = document.createElement("span");
+      const arrowSpan = document.createElement("button");
+      arrowSpan.type = "button";
+      arrowSpan.setAttribute("aria-label", "安装详情 " + shortId);
+      arrowSpan.setAttribute("aria-expanded", String(expandedInstallIds.has(item.installId)));
       arrowSpan.className = "action-arrow";
       arrowSpan.textContent = "›";
       tdToggle.appendChild(arrowSpan);
 
       tr.append(tdUuid, tdPlat, tdVer, tdHeat, tdDays, tdFirst, tdLast, tdToggle);
 
-      tr.onclick = async () => {
+      tr.onclick = async (event) => {
+        const keepFocus = event.target === arrowSpan && document.activeElement === arrowSpan;
         if (expandedInstallIds.has(item.installId)) {
           expandedInstallIds.delete(item.installId);
         } else {
@@ -668,11 +481,14 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
               const h = await fetchJson(`./install-history.json?id=${encodeURIComponent(item.installId)}`);
               installHistoryCache.set(item.installId, Array.isArray(h) ? h : []);
             } catch {
-              installHistoryCache.set(item.installId, []);
+              expandedInstallIds.delete(item.installId);
+              showToast("版本记录读取失败，可重新展开");
             }
           }
         }
-        renderInstallsTableRows(items);
+        if (request !== installsRequest) return;
+        renderInstallsTableRows(items, request);
+        if (keepFocus) tbody.querySelectorAll(".action-arrow")[items.indexOf(item)]?.focus({ preventScroll: true });
       };
 
       tbody.appendChild(tr);
@@ -691,7 +507,24 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
         box.className = "timeline-box";
         const title = document.createElement("div");
         title.className = "timeline-title";
-        title.textContent = `版本演进历程 · ${item.installId}`;
+        title.textContent = item.installId;
+        const details = document.createElement("dl");
+        details.className = "install-summary";
+        const activeDates = (item.activeDates || []).slice().sort().reverse();
+        for (const [key, value] of [
+          ["首次上报", formatPacificDateTime(item.firstSeenAt) + " PT"],
+          ["最近使用", formatPacificDateTime(item.lastSeenAt) + " PT"],
+          [`近 30 天活跃 ${item.activeDays30 || 0} 天`, activeDates.map((day) => day.slice(5)).join("、") || (item.activeDays30 ? "日期明细未提供" : "无上报")],
+        ]) {
+          const term = document.createElement("dt");
+          const description = document.createElement("dd");
+          term.textContent = key;
+          description.textContent = value;
+          details.append(term, description);
+        }
+        const historyHeading = document.createElement("h3");
+        historyHeading.className = "timeline-title";
+        historyHeading.textContent = "版本记录";
         const itemsWrap = document.createElement("div");
         itemsWrap.className = "timeline-items";
 
@@ -713,7 +546,8 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
           itemsWrap.appendChild(itemEl);
         });
 
-        box.append(title, itemsWrap);
+        if (!history.length) itemsWrap.textContent = "暂无版本记录";
+        box.append(title, details, historyHeading, itemsWrap);
         tdTimeline.appendChild(box);
         timelineTr.appendChild(tdTimeline);
         tbody.appendChild(timelineTr);
@@ -734,7 +568,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     return parts.join(" · ");
   }
 
-  function createFeedbackCard(item, readSet, onMarkRead) {
+  function createFeedbackCard(item, readSet) {
     const card = document.createElement("article");
     const isUnread = !readSet.has(String(item.id));
     card.className = `feedback-card ${isUnread ? "unread" : ""}`;
@@ -742,7 +576,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
     const kindClass = item.kind === "bug" ? "kind-bug" : item.kind === "idea" ? "kind-idea" : "kind-other";
     const kindLabel = item.kind === "bug" ? "缺陷" : item.kind === "idea" ? "建议" : "其他";
-    const timeStr = item.receivedAt ? new Date(item.receivedAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "时间未知";
+    const timeStr = item.receivedAt ? formatPacificDateTime(new Date(item.receivedAt).getTime()) + " PT" : "时间未知";
 
     const head = document.createElement("div");
     head.className = "feedback-head";
@@ -813,8 +647,9 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
             const detail = await fetchJson(`./feedback-item.json?id=${encodeURIComponent(item.id)}`);
             const diagText = detail?.diagnostics || "（这条反馈没有诊断日志正文）";
             diagnosticsCache.set(item.id, diagText);
-          } catch (err) {
-            diagnosticsCache.set(item.id, `读取失败：${err.message}`);
+          } catch {
+            loadingPre.textContent = "诊断日志读取失败，收起后可重新读取。";
+            return;
           }
         }
         const loadedPre = document.createElement("pre");
@@ -827,46 +662,44 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     metaRow.appendChild(actions);
     card.appendChild(metaRow);
 
-    // Click on card marks it as read
-    card.onclick = () => {
-      markFeedbackAsRead(item.id);
-      document.querySelectorAll(`.feedback-card[data-id="${item.id}"]`).forEach((c) => {
-        c.classList.remove("unread");
-      });
-      if (onMarkRead) onMarkRead();
-    };
-
+    if (isUnread) {
+      const mark = document.createElement("button");
+      mark.className = "mark-read";
+      mark.type = "button";
+      mark.textContent = "标为已读";
+      actions.append(mark);
+      const read = () => {
+        markFeedbackAsRead(item.id);
+        for (const el of document.querySelectorAll(".feedback-card.unread")) {
+          if (el.dataset.id !== String(item.id)) continue;
+          el.classList.remove("unread");
+          el.querySelector(".mark-read")?.remove();
+        }
+        if ($("unreadOnly").checked) renderFilteredAllFeedback();
+      };
+      mark.onclick = read;
+      card.onclick = (event) => { if (!event.target.closest("button, a, pre")) read(); };
+    }
     return card;
   }
 
+  let recentFeedbackItems = [];
+  let hasFullFeedback = false;
+  let feedbackRequest = 0;
   function updateUnreadBadges() {
-    const readSet = getReadFeedbackIds();
-    const unreadCount = allFeedbackItems.filter((it) => !readSet.has(String(it.id))).length;
-
-    const navBadge = $("navFeedbackBadge");
-    if (navBadge) {
-      if (unreadCount > 0) {
-        navBadge.textContent = String(unreadCount);
-        navBadge.hidden = false;
-      } else {
-        navBadge.hidden = true;
-      }
-    }
-
-    const recentBadge = $("recentFeedbackUnreadBadge");
-    if (recentBadge) {
-      if (unreadCount > 0) {
-        recentBadge.textContent = `${unreadCount} 条未读`;
-        recentBadge.hidden = false;
-      } else {
-        recentBadge.hidden = true;
-      }
-    }
-
-    const allUnreadTag = $("allFeedbackUnreadCount");
-    if (allUnreadTag) {
-      allUnreadTag.textContent = `${unreadCount} 未读`;
-    }
+    const read = getReadFeedbackIds();
+    const known = new Set([...recentFeedbackItems, ...allFeedbackItems].map((item) => String(item.id)));
+    const unread = [...known].filter((id) => !read.has(id)).length;
+    const recent = recentFeedbackItems.filter((item) => !read.has(String(item.id))).length;
+    const loaded = allFeedbackItems.filter((item) => !read.has(String(item.id))).length;
+    const nav = $("navFeedbackBadge");
+    nav.hidden = !unread;
+    nav.textContent = String(unread);
+    nav.setAttribute("aria-label", `已加载反馈中有 ${unread} 条未读`);
+    $("recentFeedbackUnreadBadge").hidden = !recent;
+    $("recentFeedbackUnreadBadge").textContent = `${recent} 条未读`;
+    $("allFeedbackUnreadCount").textContent = hasFullFeedback ? String(loaded) : "—";
+    $("markAllReadBtn").disabled = !hasFullFeedback || !loaded;
   }
 
   async function loadRecentFeedback() {
@@ -876,6 +709,8 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       if (!data) return;
 
       const items = Array.isArray(data.items) ? data.items : [];
+      recentFeedbackItems = items;
+      updateUnreadBadges();
       container.innerHTML = "";
 
       if (items.length === 0) {
@@ -883,13 +718,9 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
         return;
       }
 
-      if (allFeedbackItems.length === 0) {
-        allFeedbackItems = [...items];
-      }
-
       const readSet = getReadFeedbackIds();
       items.forEach((it) => {
-        container.appendChild(createFeedbackCard(it, readSet, updateUnreadBadges));
+        container.appendChild(createFeedbackCard(it, readSet));
       });
       updateUnreadBadges();
     } catch {
@@ -902,17 +733,23 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     const loadMoreBtn = $("loadMoreFeedbackBtn");
 
     if (isReset) {
+      hasFullFeedback = false;
       allFeedbackItems = [];
       feedbackNextBefore = null;
+      updateUnreadBadges();
+      loadMoreBtn.hidden = true;
       list.replaceChildren(createEmptyCard("正在读取反馈列表…"));
     }
 
+    const request = ++feedbackRequest;
+    loadMoreBtn.disabled = true;
     try {
       const query = feedbackNextBefore
         ? `?before=${encodeURIComponent(feedbackNextBefore)}&limit=50`
         : "?limit=50";
       const data = await fetchJson(`./feedback.json${query}`);
-      if (!data) return;
+      if (!data || request !== feedbackRequest) return;
+      hasFullFeedback = true;
 
       const items = Array.isArray(data.items) ? data.items : [];
       feedbackNextBefore = data.nextBefore || null;
@@ -928,7 +765,11 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
       loadMoreBtn.hidden = !feedbackNextBefore;
     } catch (err) {
-      list.replaceChildren(createEmptyCard(`读取反馈列表失败：${err.message}`));
+      if (request !== feedbackRequest) return;
+      if (isReset) list.replaceChildren(createEmptyCard("反馈读取失败，可刷新重试。"));
+      else showToast("更多反馈读取失败，可重新加载");
+    } finally {
+      if (request === feedbackRequest) loadMoreBtn.disabled = false;
     }
   }
 
@@ -947,19 +788,17 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     $("countKindIdea").textContent = String(counts.idea);
     $("countKindOther").textContent = String(counts.other);
 
-    const filtered = allFeedbackItems.filter((it) => {
-      if (activeFeedbackKind === "all") return true;
-      return it.kind === activeFeedbackKind;
-    });
-
-    if (filtered.length === 0) {
-      list.replaceChildren(createEmptyCard("没有该类型的反馈。"));
+    $("feedbackScope").textContent = `已加载 ${counts.all} 条${feedbackNextBefore ? "，还有更多" : ""} · 已读状态保存在当前浏览器`;
+    const readSet = getReadFeedbackIds();
+    const unreadOnly = $("unreadOnly").checked;
+    const filtered = allFeedbackItems.filter((item) => (activeFeedbackKind === "all" || item.kind === activeFeedbackKind) &&
+      (!unreadOnly || !readSet.has(String(item.id))));
+    if (!filtered.length) {
+      list.replaceChildren(createEmptyCard(unreadOnly ? "当前范围没有未读反馈。" : "当前范围没有反馈。"));
       return;
     }
-
-    const readSet = getReadFeedbackIds();
     filtered.forEach((it) => {
-      list.appendChild(createFeedbackCard(it, readSet, updateUnreadBadges));
+      list.appendChild(createFeedbackCard(it, readSet));
     });
   }
 
@@ -995,16 +834,25 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     }
   }
 
+  let dashboardRequest = 0;
   async function loadDashboard() {
+    const request = ++dashboardRequest;
     const updatedAtEl = $("updatedAt");
-    updatedAtEl.textContent = "正在读取数据…";
+    updatedAtEl.parentElement.dataset.state = "loading";
+    updatedAtEl.textContent = "正在读取";
+    $("refreshButton").disabled = true;
 
     try {
-      statsData = await fetchJson("./stats.json");
-      if (!statsData) return;
+      const report = await fetchJson("./stats.json");
+      if (!report || request !== dashboardRequest) return;
+      statsData = report;
+      $("reportNotice").hidden = true;
+      githubData = undefined;
+      $("networkNotice").hidden = true;
 
       const dateStr = statsData.generatedAt ? formatPacificDateTime(new Date(statsData.generatedAt).getTime()) : "刚刚";
-      updatedAtEl.textContent = `已更新 · ${dateStr} PT`;
+      updatedAtEl.parentElement.dataset.state = "ready";
+      updatedAtEl.textContent = dateStr + " PT";
 
       // Fill version filter options
       const verFilterSelect = $("installVersionFilter");
@@ -1021,26 +869,40 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
         });
       }
 
+      verFilterSelect.value = installsVersionFilter;
       renderKpiCards();
-      renderTrendChart();
+      renderTrendChart(statsData.daily);
       renderRollout();
-      renderSiteSources(statsData.acquisition?.[$("sourceWindow").value]);
+      const period = statsData.acquisition?.[$("sourceWindow").value];
+      renderSiteSources(period);
+      renderGithubSources(undefined, period);
       loadGithubSources(statsData);
 
       // Legacy details
+      $("legacyDetails").hidden = !statsData.legacy;
       if (statsData.legacy) {
         const legacy = statsData.legacy;
-        const details = $("legacyDetails");
-        details.hidden = false;
         $("legacyContent").textContent = `10-29 迁移动态覆盖期 (${legacy.coverageStart || "旧期"} 至 ${legacy.coverageEnd || "10-28"})：累计记录 ${number.format(legacy.pageViews || 0)} 次页面访问、${number.format(legacy.desktopDownloads || 0)} 次安装包下载请求、${number.format(legacy.updateDownloads || 0)} 次更新包下载请求。`;
       }
 
-      await loadInstallsPage();
-      await loadRecentFeedback();
+      await Promise.all([loadInstallsPage(), loadRecentFeedback()]);
       updateUnreadBadges();
     } catch (err) {
-      updatedAtEl.textContent = "读取数据失败";
-      showToast("读取数据失败：" + err.message);
+      if (request !== dashboardRequest) return;
+      updatedAtEl.parentElement.dataset.state = "error";
+      updatedAtEl.textContent = "读取失败";
+      $("reportNotice").hidden = false;
+      $("reportNotice").textContent = statsData ? "刷新失败，页面保留上次读取的数据。" : "统计暂不可用，可点击刷新重新读取。";
+      if (!statsData) {
+        $("activityDate").textContent = "统计数据读取失败";
+        renderSiteSources(null);
+        renderGithubSources(null, null);
+        $("activityRows").replaceChildren(createLoadingRow("统计暂不可用", 4));
+        $("installTableBody").replaceChildren(createLoadingRow("统计暂不可用"));
+        loadRecentFeedback();
+      }
+    } finally {
+      if (request === dashboardRequest) $("refreshButton").disabled = false;
     }
   }
 
@@ -1054,21 +916,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     $("sourceWindow").onchange = () => {
       const period = statsData?.acquisition?.[$("sourceWindow").value];
       renderSiteSources(period);
-      if (githubData !== undefined) renderGithubSources(githubData, period);
-    };
-
-    // Nav switch
-    $("navOverviewBtn").onclick = () => {
-      window.location.hash = "#overview";
-    };
-    $("navFeedbackBtn").onclick = () => {
-      window.location.hash = "#feedback";
-    };
-    $("goToAllFeedbackBtn").onclick = () => {
-      window.location.hash = "#feedback";
-    };
-    $("backToOverviewBtn").onclick = () => {
-      window.location.hash = "#overview";
+      renderGithubSources(githubData, period);
     };
 
     // Refresh
@@ -1115,11 +963,15 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
       loadInstallsPage();
     };
 
+    $("unreadOnly").onchange = renderFilteredAllFeedback;
+
     // Feedback kind filters
     document.querySelectorAll("#feedbackFilters .filter-pill").forEach((pill) => {
       pill.onclick = () => {
-        document.querySelectorAll("#feedbackFilters .filter-pill").forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
+        document.querySelectorAll("#feedbackFilters .filter-pill").forEach((p) => {
+          p.classList.toggle("active", p === pill);
+          p.setAttribute("aria-pressed", String(p === pill));
+        });
         activeFeedbackKind = pill.dataset.kind;
         renderFilteredAllFeedback();
       };
@@ -1129,13 +981,14 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     $("markAllReadBtn").onclick = () => {
       const ids = allFeedbackItems.map((it) => it.id);
       markAllFeedbackAsRead(ids);
-      document.querySelectorAll("#allFeedbackList .feedback-card").forEach((card) => {
+      renderFilteredAllFeedback();
+      const read = getReadFeedbackIds();
+      for (const card of $("recentFeedbackList").querySelectorAll(".feedback-card.unread")) {
+        if (!read.has(card.dataset.id)) continue;
         card.classList.remove("unread");
-      });
-      document.querySelectorAll("#recentFeedbackList .feedback-card").forEach((card) => {
-        card.classList.remove("unread");
-      });
-      showToast("已将全部反馈标为已读");
+        card.querySelector(".mark-read")?.remove();
+      }
+      showToast("已将当前加载的反馈标为已读");
     };
 
     // Load more feedback
@@ -1144,11 +997,7 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
     };
 
     // Campaign Link Builder
-    $("openLinkBuilderBtn").onclick = () => {
-      $("zone-link-builder").scrollIntoView({ behavior: "smooth" });
-      $("campaignRefInput").focus();
-    };
-
+    $("openLinkBuilderBtn").onclick = openCampaignDialog;
     $("campaignRefInput").oninput = updateCampaignLink;
 
     document.querySelectorAll(".preset-tag").forEach((btn) => {
@@ -1160,9 +1009,10 @@ import { renderSiteSources, renderGithubSources } from "./acquisition.js";
 
     $("copyCampaignUrl").onclick = () => {
       const val = $("campaignUrlOutput").value;
-      navigator.clipboard.writeText(val).then(() => {
+      navigator.clipboard?.writeText(val).then(() => {
         showToast("渠道链接已复制到剪贴板");
-      });
+      }).catch(() => { $("campaignUrlOutput").select(); });
+      if (!navigator.clipboard) $("campaignUrlOutput").select();
     };
   }
 

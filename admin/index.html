@@ -4,180 +4,157 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>GravityPort 统计</title>
+  <title>用户统计 · GravityPort</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-layout">
-    <!-- Top Navigation Header -->
     <header class="top-nav">
       <div class="nav-container">
-        <div class="brand-group">
-          <div class="brand-logo">GP</div>
-          <div class="brand-titles">
-            <div class="brand-main">
-              <span class="brand-name">GravityPort</span>
-              <span class="env-badge">ADMIN</span>
-            </div>
-            <p class="brand-subtitle">统计后台 · 太平洋时间 (PT) 统计日</p>
-          </div>
-        </div>
-
-        <!-- View Switcher Tabs -->
-        <nav class="nav-tabs" aria-label="后台视图导航">
-          <button class="nav-tab active" id="navOverviewBtn" type="button">概览</button>
-          <button class="nav-tab" id="navFeedbackBtn" type="button">
-            反馈
-            <span class="tab-badge" id="navFeedbackBadge" hidden>0</span>
-          </button>
+        <a class="brand-group" href="#overview" aria-label="GravityPort 统计后台首页">
+          <img src="./brand-mark.svg" alt="" width="32" height="32">
+          <span class="brand-name">GravityPort</span><span class="brand-subtitle">统计后台</span>
+        </a>
+        <nav class="nav-tabs" aria-label="后台导航">
+          <a class="nav-tab" href="#overview" aria-current="page">用户统计</a>
+          <a class="nav-tab" href="#sources">流量来源</a>
+          <a class="nav-tab" href="#installs">安装与版本</a>
+          <a class="nav-tab" href="#feedback">用户反馈<span class="tab-badge" id="navFeedbackBadge" hidden></span></a>
         </nav>
-
-        <!-- Right Quick Actions -->
         <div class="header-actions">
-          <div class="status-pill" title="数据实时直连 Cloudflare D1 边缘节点">
-            <span class="status-dot"></span>
-            <span id="updatedAt">正在读取…</span>
-          </div>
-          <button class="action-btn" id="openLinkBuilderBtn" type="button">渠道建链</button>
+          <span class="status-pill" data-state="loading" role="status"><i class="status-dot" aria-hidden="true"></i><span id="updatedAt" title="统计数据更新时间（太平洋时间）">正在读取</span></span>
           <button class="action-btn" id="refreshButton" type="button">刷新</button>
           <a class="action-btn logout-link" href="./logout">退出</a>
         </div>
       </div>
     </header>
-
-    <!-- Main Content Container -->
     <main class="main-content">
-
       <div class="network-notice" id="networkNotice" role="alert" hidden>
         <span>登录可能已过期，或网络不通。</span>
         <button class="action-btn" id="networkReloginBtn" type="button">重新登录</button>
       </div>
-
-      <!-- ================= VIEW 1: OVERVIEW ================= -->
+      <p class="network-notice" id="reportNotice" role="alert" hidden></p>
       <div class="view-panel" id="overviewView">
-
         <section class="console-zone" id="zone-overview">
-          <div class="zone-header"><div>
-            <h2 class="zone-title">用户统计</h2>
-            <p class="zone-desc" id="activityDate">按匿名安装编号去重，日期采用太平洋时间。</p>
-          </div><a class="action-btn" href="#zone-acquisition">查看流量来源 ↓</a></div>
-          <div class="kpi-grid">
-            <article class="kpi-card"><span class="kpi-label">今日新增安装</span><strong class="kpi-number" id="firstLaunchesVal">—</strong>
-              <div class="kpi-sparkline" id="sparklineFirstLaunches"></div>
-              <div class="kpi-footer"><span>首次打开 App 并成功上报</span></div>
+          <div class="zone-header"><div><h1 class="zone-title" tabindex="-1">用户统计</h1>
+            <p class="zone-desc" id="activityDate">正在读取统计日…</p></div>
+            <a class="text-link" href="#sources">查看流量来源 <span aria-hidden="true">→</span></a></div>
+          <div class="summary-grid">
+            <article class="panel activity-hero">
+              <div class="activity-kpis">
+                <div class="activity-total"><h2>今日活跃</h2><strong id="dauVal">—</strong></div>
+                <div class="activity-part"><h3><i class="key-new"></i>今日新增</h3><strong id="firstLaunchesVal">—</strong></div>
+                <div class="activity-part"><h3><i class="key-returning"></i>今日回访</h3><strong id="returningVal">—</strong></div>
+              </div>
+              <div class="mix-track" aria-hidden="true"><i class="mix-new" id="mixNew"></i><i class="mix-returning" id="mixReturning"></i></div>
+              <p class="metric-note">每个安装首次启动只计一次。当天活跃扣除当日新增，计为回访。</p>
             </article>
-            <article class="kpi-card"><span class="kpi-label">今日活跃安装</span><strong class="kpi-number" id="dauVal">—</strong>
-              <div class="kpi-sparkline" id="sparklineDau"></div>
-              <div class="kpi-footer"><span>当天打开或持续运行并上报的安装</span></div>
-            </article>
-            <article class="kpi-card"><span class="kpi-label">今日已有安装活跃</span><strong class="kpi-number" id="returningVal">—</strong>
-              <div class="kpi-footer"><span>今日活跃中，扣除今日新增安装</span></div>
-            </article>
-            <article class="kpi-card"><span class="kpi-label">累计首次启动</span><strong class="kpi-number" id="totalLaunchesVal">—</strong>
-              <div class="kpi-footer"><span>从开始统计至今，上报过首次启动的安装</span></div>
+            <article class="panel reach-panel">
+              <h2 class="panel-title">累计与周期活跃</h2>
+              <dl class="reach-list"><div><dt>累计首次启动</dt><dd id="totalLaunchesVal">—</dd></div>
+                <div><dt>近 7 天活跃</dt><dd id="weeklyVal">—</dd></div>
+                <div><dt>近 30 天活跃</dt><dd id="monthlyVal">—</dd></div></dl>
             </article>
           </div>
-          <article class="panel user-daily">
-            <div class="panel-header"><div><h3 class="panel-title">每日新增与活跃</h3>
-              <p class="panel-desc" id="activeWindows">日活包含当天新增安装，每个编号每天只计一次。</p>
-            </div><label class="source-window">日期范围<select class="builder-input" id="activityWindow"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label></div>
-            <div class="table-scroll-wrap"><table class="modern-table" aria-label="逐日用户统计">
-              <thead><tr><th scope="col">日期（PT）</th><th scope="col">新增安装</th><th scope="col">日活</th><th scope="col">已有安装活跃</th></tr></thead>
-              <tbody id="activityRows"></tbody></table></div>
-            <p class="source-note">安装以首次启动上报为准。今天的数据持续更新，历史月份保留有上报日期的汇总。</p>
-          </article>
+          <div class="activity-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header"><div><h2 class="panel-title">近 30 天趋势</h2>
+                <p class="panel-desc">每天的活跃与新增安装，可叠加官网数据。</p></div></div>
+              <div class="chart-legend" id="chartLegend" role="group" aria-label="趋势图指标">
+                <button type="button" class="legend-item active" data-metric="activeInstalls" aria-pressed="true"><i class="legend-dot dot-cyan" aria-hidden="true"></i>日活</button>
+                <button type="button" class="legend-item active" data-metric="firstLaunches" aria-pressed="true"><i class="legend-dot dot-light" aria-hidden="true"></i>新增</button>
+                <button type="button" class="legend-item" data-metric="desktopDownloads" aria-pressed="false"><i class="legend-dot dot-dashed" aria-hidden="true"></i>官网下载</button>
+                <button type="button" class="legend-item" data-metric="pageViews" aria-pressed="false"><i class="legend-dot dot-dotted" aria-hidden="true"></i>官网访问</button>
+              </div>
+              <div class="chart-container" id="trendChartContainer">
+                <svg class="main-trend-svg" id="mainTrendSvg" role="img" aria-label="近 30 天所选指标的每日趋势"></svg>
+                <input type="range" id="chartDay" class="chart-day" min="0" max="0" value="0" aria-label="按日期查看趋势数据">
+                <div class="chart-tooltip" id="chartTooltip" aria-hidden="true" hidden></div>
+              </div>
+            </article>
+            <article class="panel user-daily">
+              <div class="panel-header"><h2 class="panel-title">逐日明细</h2><label class="source-window"><span class="sr-only">明细日期范围</span><select class="builder-input" id="activityWindow"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label></div>
+              <div class="table-scroll-wrap daily-scroll" role="region" aria-label="逐日明细" tabindex="0"><table class="modern-table" aria-label="逐日用户统计">
+                <thead><tr><th scope="col">日期</th><th scope="col">日活</th><th scope="col">新增</th><th scope="col">回访</th></tr></thead>
+                <tbody id="activityRows"></tbody></table></div>
+              <p class="source-note">按太平洋时间统计。历史月份仅列有上报的日期。</p>
+            </article>
+          </div>
         </section>
-
-        <section class="console-zone" id="zone-acquisition" aria-labelledby="sourceHeading">
+        <section class="console-zone" id="zone-recent-feedback">
           <div class="zone-header">
             <div>
-              <h2 class="zone-title" id="sourceHeading">流量来源</h2>
-              <p class="zone-desc" id="sourceDates">正在读取官网统计…</p>
-            </div>
-            <label class="source-window">统计周期
-              <select class="builder-input" id="sourceWindow"><option value="today">今天</option><option value="week" selected>近 7 天</option><option value="month">近 30 天</option></select>
-            </label>
-          </div>
-          <div class="grid-2col">
-            <article class="panel">
-              <h3 class="panel-title">访客从哪里进入官网</h3>
-              <p class="source-summary" id="visitSummary">正在读取…</p>
-              <div class="source-list" id="visitSources"></div>
-              <details class="source-detail"><summary>推广链接访问与访客地区</summary>
-                <h4>链接携带的渠道标记</h4><div class="source-list" id="visitTags"></div>
-                <h4>访问地区</h4><div class="source-list" id="visitCountries"></div>
-              </details>
-            </article>
-            <article class="panel">
-              <h3 class="panel-title">哪些渠道带来官网安装包下载</h3>
-              <p class="source-summary" id="installerSummary">正在读取…</p>
-              <div class="source-list" id="installerSources"></div>
-              <p class="source-note" id="launchAttribution"></p>
-            </article>
-          </div>
-          <div class="grid-2col">
-            <article class="panel">
-              <h3 class="panel-title">安装包从哪里下载</h3>
-              <p class="source-summary" id="releaseSummary">正在读取 GitHub 发布记录…</p>
-              <div class="table-scroll-wrap">
-                <table class="modern-table"><caption class="source-caption">最近五个正式版 · 所选周期的下载请求</caption>
-                  <thead><tr><th scope="col">版本</th><th scope="col">官网本期</th><th scope="col">GitHub 本期</th><th scope="col">GitHub 累计</th></tr></thead>
-                  <tbody id="releaseRows"></tbody>
-                </table>
+              <div class="zone-title-row">
+                <h2 class="zone-title">最近反馈</h2>
+                <span class="tab-badge" id="recentFeedbackUnreadBadge" hidden>0 未读</span>
               </div>
-              <p class="source-note">官网按请求日期汇总。GitHub 用当前计数减去太平洋时间零点的采样值，期内新上架的安装包从零计起。</p>
-            </article>
-            <article class="panel">
-              <h3 class="panel-title">访客从哪里进入 GitHub</h3>
-              <p class="source-summary" id="repoSummary">正在读取 GitHub 来源…</p>
-              <div class="source-list" id="repoSources"></div>
-              <p class="source-note">GitHub 提供近 14 天的主要来源网站。<a href="https://github.com/fengseekling-coder/gravityport/graphs/traffic" target="_blank" rel="noreferrer">查看仓库流量 ↗</a></p>
-            </article>
+            </div>
+            <div class="feedback-zone-actions">
+              <a class="text-link" href="#feedback">查看全部反馈 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <div class="feedback-preview-container">
+            <div class="feedback-stream" id="recentFeedbackList">
+              <div class="empty-card">正在读取反馈…</div>
+            </div>
           </div>
         </section>
+      </div>
 
-        <section class="console-zone" aria-label="使用趋势">
-          <!-- 30-Day Trend Chart -->
-          <article class="panel chart-panel">
-            <div class="panel-header">
-              <div>
-                <span class="kicker">30-DAY TREND</span>
-                <h3 class="panel-title">30 天趋势</h3>
-                <p class="panel-desc">四条曲线均按当日实际数量绘制。安装包下载仅统计官网。</p>
-              </div>
-              <div class="chart-legend" id="chartLegend">
-                <label class="legend-item active" data-metric="activeInstalls">
-                  <span class="legend-dot dot-cyan"></span>
-                  <span>日活 (DAU)</span>
-                </label>
-                <label class="legend-item active" data-metric="firstLaunches">
-                  <span class="legend-dot dot-light"></span>
-                  <span>首次启动</span>
-                </label>
-                <label class="legend-item active" data-metric="desktopDownloads">
-                  <span class="legend-dot dot-dashed"></span>
-                  <span>官网安装包下载</span>
-                </label>
-                <label class="legend-item active" data-metric="pageViews">
-                  <span class="legend-dot dot-dotted"></span>
-                  <span>官网访问</span>
-                </label>
-              </div>
+      <div class="view-panel" id="sourcesView" hidden>
+        <section class="console-zone" id="zone-acquisition">
+          <div class="zone-header"><div><h1 class="zone-title" tabindex="-1">流量来源</h1>
+            <p class="zone-desc" id="sourceDates">正在读取统计周期…</p></div>
+            <div class="section-actions"><label class="source-window"><span class="sr-only">来源统计周期</span>
+              <select class="builder-input" id="sourceWindow"><option value="today">今天</option><option value="week" selected>近 7 天</option><option value="month">近 30 天</option></select></label>
+              <button class="action-btn" id="openLinkBuilderBtn" type="button">生成渠道链接</button></div>
+          </div>
+          <article class="panel download-panel">
+            <div class="download-intro"><h2 class="panel-title">安装包从哪里下载</h2>
+              <p class="panel-desc">比较最近五个正式版本的安装包下载请求。</p></div>
+            <div class="download-pair">
+              <div><h3>官网</h3><strong id="siteReleaseCount">—</strong></div>
+              <div><h3>GitHub Releases</h3><strong id="githubReleaseCount">—</strong></div>
             </div>
-
-            <div class="chart-container" id="trendChartContainer">
-              <svg class="main-trend-svg" id="mainTrendSvg" preserveAspectRatio="none"></svg>
-              <div class="chart-tooltip" id="chartTooltip" hidden></div>
-            </div>
+            <details class="release-details"><summary>按版本查看下载 <span class="detail-hint" id="releaseSummary">正在读取…</span></summary>
+              <div class="table-scroll-wrap"><table class="modern-table number-table" aria-label="按版本比较官网与 GitHub 下载">
+                <thead><tr><th scope="col">版本</th><th scope="col">官网本期</th><th scope="col">GitHub 本期</th><th scope="col">GitHub 累计</th></tr></thead>
+                <tbody id="releaseRows"></tbody></table></div>
+              <p class="source-note">GitHub 以期初采样值计算增量。期内新发布的安装包从零计起。</p>
+            </details>
+            <p class="attribution-note" id="launchAttribution">正在读取首次启动统计…</p>
           </article>
+          <div class="source-panels">
+            <article class="panel"><h2 class="panel-title">官网安装包下载渠道</h2>
+              <p class="source-summary" id="installerSummary">正在读取…</p><div class="source-list" id="installerSources"></div>
+              <p class="source-note" id="installerUnknown"></p>
+            </article>
+            <article class="panel"><h2 class="panel-title">官网访问来源</h2>
+              <p class="source-summary" id="visitSummary">正在读取…</p><div class="source-list" id="visitSources"></div>
+              <p class="source-note" id="visitUnknown"></p>
+              <details class="source-detail"><summary>渠道标记与地区</summary>
+                <h3>渠道标记</h3><div class="source-list" id="visitTags"></div>
+                <h3>访问地区</h3><div class="source-list" id="visitCountries"></div></details>
+            </article>
+            <article class="panel"><h2 class="panel-title">GitHub 仓库访问来源</h2>
+              <p class="source-summary" id="repoSummary">正在读取…</p><div class="source-list" id="repoSources"></div>
+              <a class="text-link repo-link" href="https://github.com/fengseekling-coder/gravityport/graphs/traffic" target="_blank" rel="noreferrer">查看仓库流量 ↗</a>
+            </article>
+          </div>
         </section>
+        <details class="legacy-archive-details" id="legacyDetails" hidden>
+            <summary id="legacySummary">10-29 前旧服务器下载记录</summary>
+            <div class="legacy-archive-content" id="legacyContent"></div>
+          </details>
+      </div>
 
-        <!-- ZONE 2: 版本与平台 -->
+      <div class="view-panel" id="installsView" hidden>
         <section class="console-zone" id="zone-rollout">
           <div class="zone-header">
             <div>
-              <h2 class="zone-title">版本与平台</h2>
-              <p class="zone-desc">新版本普及覆盖率与操作系统分布。</p>
+              <h1 class="zone-title" tabindex="-1">安装与版本</h1>
+              <p class="zone-desc">查看活跃安装的版本分布、操作系统与单个安装的使用记录。</p>
             </div>
           </div>
 
@@ -186,8 +163,7 @@
             <article class="panel equal-col">
               <div class="panel-header">
                 <div>
-                  <span class="kicker">ROLLOUT</span>
-                  <h3 class="panel-title">版本分布</h3>
+                  <h2 class="panel-title">版本分布</h2>
                 </div>
                 <div class="version-tag" id="rolloutHeroVersionTag">—</div>
               </div>
@@ -204,7 +180,7 @@
                       <strong class="count-val" id="rolloutHeroInstalls">—</strong>
                     </div>
                     <div class="count-item">
-                      <span class="count-label">曾升级</span>
+                      <span class="count-label">曾使用该版本</span>
                       <strong class="count-val" id="rolloutHeroEver">—</strong>
                     </div>
                   </div>
@@ -215,7 +191,7 @@
               </div>
 
               <div class="version-breakdown-wrap">
-                <div class="breakdown-title">存量版本分布</div>
+                <div class="breakdown-title">各版本当前安装与近 7 天活跃占比</div>
                 <div class="version-list" id="versionList"></div>
               </div>
 
@@ -231,8 +207,7 @@
             <article class="panel equal-col">
               <div class="panel-header">
                 <div>
-                  <span class="kicker">PLATFORM</span>
-                  <h3 class="panel-title">操作系统</h3>
+                  <h2 class="panel-title">操作系统</h2>
                 </div>
               </div>
 
@@ -264,7 +239,7 @@
                 <!-- Other Box -->
                 <div class="platform-box" id="otherPlatformBox" hidden>
                   <div class="platform-box-header">
-                    <div class="platform-box-title">Other</div>
+                    <div class="platform-box-title">其他</div>
                     <strong class="platform-box-count" id="otherCount">—</strong>
                   </div>
                   <div class="progress-track-sm">
@@ -276,33 +251,31 @@
             </article>
           </div>
         </section>
-
-        <!-- ZONE 4: 安装明细 -->
         <section class="console-zone" id="zone-installs">
           <div class="zone-header">
             <div>
               <h2 class="zone-title">安装明细</h2>
               <p class="zone-desc">按匿名安装编号查看活跃日期与版本记录。</p>
             </div>
-            <div class="installs-count-label" id="installsCountLabel">共 0 台</div>
+            <div class="installs-count-label" id="installsCountLabel">—</div>
           </div>
 
           <article class="panel table-panel">
             <div class="table-toolbar">
               <div class="search-box">
-                <input id="installSearchInput" type="text" placeholder="按编号搜索 (支持 1–36 位 UUID 前缀)..." autocomplete="off" spellcheck="false">
+                <input id="installSearchInput" type="text" aria-label="搜索安装编号" placeholder="搜索安装编号或编号前缀" autocomplete="off" spellcheck="false">
               </div>
 
               <div class="filter-group">
-                <select id="installVersionFilter" class="styled-select">
+                <select id="installVersionFilter" aria-label="筛选版本" class="styled-select">
                   <option value="">全部版本</option>
                 </select>
 
-                <select id="installPlatformFilter" class="styled-select">
+                <select id="installPlatformFilter" aria-label="筛选平台" class="styled-select">
                   <option value="">全部平台</option>
                   <option value="macos">macOS</option>
                   <option value="windows">Windows</option>
-                  <option value="other">Other</option>
+                  <option value="other">其他</option>
                 </select>
               </div>
             </div>
@@ -316,9 +289,9 @@
                     <th scope="col" class="col-version">当前版本</th>
                     <th scope="col" class="col-heat">7 日活跃</th>
                     <th scope="col" class="col-days">30 日天数</th>
-                    <th scope="col" class="col-first">安装时间</th>
+                    <th scope="col" class="col-first">首次上报</th>
                     <th scope="col" class="col-last">最近使用</th>
-                    <th scope="col" class="col-toggle"></th>
+                    <th scope="col" class="col-toggle"><span class="sr-only">版本记录</span></th>
                   </tr>
                 </thead>
                 <tbody id="installTableBody">
@@ -328,7 +301,7 @@
             </div>
 
             <div class="table-footer-pagination">
-              <div class="pagination-info" id="installPageInfo">共 0 台</div>
+              <div class="pagination-info" id="installPageInfo">—</div>
               <div class="pagination-btns">
                 <button class="page-btn" id="installPrevPage" disabled type="button">上一页</button>
                 <span class="page-indicator" id="installPageIndicator">第 1 / 1 页</span>
@@ -337,103 +310,22 @@
             </div>
           </article>
         </section>
-
-        <!-- ZONE 5: 最近反馈 (5 条预览) -->
-        <section class="console-zone" id="zone-recent-feedback">
-          <div class="zone-header">
-            <div>
-              <div class="zone-title-row">
-                <h2 class="zone-title">反馈</h2>
-                <span class="tab-badge" id="recentFeedbackUnreadBadge" hidden>0 未读</span>
-              </div>
-              <p class="zone-desc">用户提交的反馈与诊断信息。</p>
-            </div>
-            <div class="feedback-zone-actions">
-              <button class="action-btn" id="goToAllFeedbackBtn" type="button">查看全部反馈</button>
-            </div>
-          </div>
-
-          <div class="feedback-preview-container">
-            <div class="feedback-stream" id="recentFeedbackList">
-              <div class="empty-card">正在读取反馈…</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- CAMPAIGN LINK STUDIO -->
-        <section class="console-zone" id="zone-link-builder">
-          <article class="panel">
-            <div class="panel-header">
-              <div>
-                <span class="kicker">CAMPAIGN LINK</span>
-                <h3 class="panel-title">渠道链接生成器</h3>
-                <p class="panel-desc">为每个平台、推荐人或帖子生成独立链接。后台将按标记统计官网访问与安装包下载。</p>
-              </div>
-            </div>
-
-            <div class="builder-inputs">
-              <div class="input-row">
-                <label class="input-label" for="campaignRefInput">
-                  <span>渠道标识</span>
-                  <input class="builder-input" id="campaignRefInput" type="text" maxlength="32" placeholder="例如 x_creator_1127">
-                </label>
-                <div class="presets-row">
-                  <span class="presets-label">常用：</span>
-                  <button class="preset-tag" data-preset="bilibili" type="button">B站</button>
-                  <button class="preset-tag" data-preset="xiaohongshu" type="button">小红书</button>
-                  <button class="preset-tag" data-preset="douyin" type="button">抖音</button>
-                  <button class="preset-tag" data-preset="x" type="button">X</button>
-                  <button class="preset-tag" data-preset="reddit_codex" type="button">Reddit</button>
-                  <button class="preset-tag" data-preset="youtube" type="button">YouTube</button>
-                </div>
-              </div>
-
-              <div class="input-row">
-                <label class="input-label" for="campaignUrlOutput">
-                  <span>生成链接</span>
-                  <div class="copy-input-row">
-                    <input class="builder-input" id="campaignUrlOutput" readonly type="text" value="https://gravityport.azhuilab.com/">
-                    <button class="btn-primary" id="copyCampaignUrl" type="button">复制</button>
-                  </div>
-                </label>
-                <small class="builder-status-text" id="campaignCopyStatus">未填写渠道时为普通官网链接。</small>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <!-- Legacy Archive Drawer -->
-        <footer class="console-footer">
-          <details class="legacy-archive-details" id="legacyDetails" hidden>
-            <summary id="legacySummary">10-29 前旧服务器下载记录（折叠）</summary>
-            <div class="legacy-archive-content" id="legacyContent"></div>
-          </details>
-          <div class="footer-meta">
-            <span>GravityPort 统计后台 · 数据来自匿名使用统计与边缘计数</span>
-          </div>
-        </footer>
       </div>
 
-      <!-- ================= VIEW 2: FULL FEEDBACK ================= -->
       <div class="view-panel" id="feedbackView" hidden>
         <section class="console-zone">
-          <div class="zone-header">
-            <div class="feedback-view-header">
-              <button class="action-btn back-btn" id="backToOverviewBtn" type="button">← 返回概览</button>
-              <h2 class="zone-title">全部反馈</h2>
-              <span class="tab-badge" id="allFeedbackUnreadCount">0 未读</span>
-            </div>
-            <div class="feedback-view-actions">
-              <button class="action-btn" id="markAllReadBtn" type="button">全部标为已读</button>
-            </div>
+          <div class="zone-header"><div><h1 class="zone-title" tabindex="-1">用户反馈</h1>
+            <p class="zone-desc" id="feedbackScope">按收到时间排序，已读状态保存在当前浏览器。</p></div>
+            <button class="action-btn" id="markAllReadBtn" type="button" disabled>标记已加载反馈为已读</button>
           </div>
-
-          <!-- Kind Filter Pills -->
-          <div class="feedback-filters" id="feedbackFilters">
-            <button class="filter-pill active" data-kind="all" type="button">全部 (<span id="countKindAll">0</span>)</button>
-            <button class="filter-pill" data-kind="bug" type="button">缺陷 (<span id="countKindBug">0</span>)</button>
-            <button class="filter-pill" data-kind="idea" type="button">建议 (<span id="countKindIdea">0</span>)</button>
-            <button class="filter-pill" data-kind="other" type="button">其他 (<span id="countKindOther">0</span>)</button>
+          <div class="feedback-toolbar">
+            <div class="feedback-filters" id="feedbackFilters" role="group" aria-label="反馈类型">
+            <button class="filter-pill active" aria-pressed="true" data-kind="all" type="button">全部 (<span id="countKindAll">0</span>)</button>
+            <button class="filter-pill" aria-pressed="false" data-kind="bug" type="button">缺陷 (<span id="countKindBug">0</span>)</button>
+            <button class="filter-pill" aria-pressed="false" data-kind="idea" type="button">建议 (<span id="countKindIdea">0</span>)</button>
+            <button class="filter-pill" aria-pressed="false" data-kind="other" type="button">其他 (<span id="countKindOther">0</span>)</button>
+          </div>
+            <label class="unread-option"><input type="checkbox" id="unreadOnly">仅看未读 <span id="allFeedbackUnreadCount">—</span></label>
           </div>
 
           <div class="feedback-stream" id="allFeedbackList">
@@ -445,13 +337,42 @@
           </div>
         </section>
       </div>
-
     </main>
+    <dialog id="campaignDialog" class="campaign-dialog" aria-labelledby="campaignHeading">
+        <div class="panel-header"><div><h2 class="panel-title" id="campaignHeading">生成渠道链接</h2>
+          <p class="panel-desc">为每个帖子或推荐渠道使用独立标记，分别统计官网访问和下载。</p></div>
+          <form method="dialog"><button type="submit" class="dialog-close" aria-label="关闭渠道链接窗口">×</button></form></div>
+        <div class="builder-inputs">
+              <div class="input-row">
+                <label class="input-label" for="campaignRefInput">
+                  <span>渠道标识</span>
+                  <input class="builder-input" id="campaignRefInput" type="text" maxlength="32" placeholder="例如 x_creator_1127">
+                </label>
+                <div class="presets-row">
+                  <span class="presets-label">常用渠道</span>
+                  <button class="preset-tag" data-preset="bilibili" type="button">B站</button>
+                  <button class="preset-tag" data-preset="xiaohongshu" type="button">小红书</button>
+                  <button class="preset-tag" data-preset="douyin" type="button">抖音</button>
+                  <button class="preset-tag" data-preset="x" type="button">X</button>
+                  <button class="preset-tag" data-preset="reddit_codex" type="button">Reddit</button>
+                  <button class="preset-tag" data-preset="youtube" type="button">YouTube</button>
+                </div>
+              </div>
 
-    <!-- Global Toast Notification -->
-    <div class="toast-notification" id="toastNotice" hidden>已复制到剪贴板</div>
+              <div class="input-row">
+                <div class="input-label">
+                  <label for="campaignUrlOutput">生成链接</label>
+                  <div class="copy-input-row">
+                    <input class="builder-input" id="campaignUrlOutput" readonly type="text" value="https://gravityport.azhuilab.com/">
+                    <button class="btn-primary" id="copyCampaignUrl" type="button">复制</button>
+                  </div>
+                </div>
+                <small class="builder-status-text" id="campaignCopyStatus">未填写渠道时为普通官网链接。</small>
+              </div>
+            </div>
+      </dialog>
+    <div class="toast-notification" id="toastNotice" role="status" hidden></div>
   </div>
-
   <script type="module" src="./app.js"></script>
 </body>
 </html>
