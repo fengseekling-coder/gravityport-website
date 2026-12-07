@@ -38,7 +38,7 @@ const SECURITY_HEADERS = new Map([
 ]);
 
 const PAGES_DEFAULT_CACHE = 'public, max-age=0, must-revalidate';
-const HTML_PAGE_PATHS = new Set(['/', '/en/', '/en/privacy/', '/privacy/', '/guide/', '/demo/']);
+const HTML_PAGE_PATHS = new Set(['/', '/en/', '/en/privacy/', '/privacy/', '/guide/', '/en/guide/', '/mcp/', '/en/mcp/', '/faq/', '/en/faq/', '/demo/']);
 const IMAGE_FONT_EXTENSIONS = new Set(['webp', 'jpg', 'jpeg', 'png', 'svg', 'woff2', 'ico']);
 
 // Cache-Control expected per the header table; paths the table leaves alone
@@ -256,6 +256,11 @@ test('index.html URLs redirect to their directory with the same headers', async 
     ['/en/privacy/index.html', '/en/privacy/'],
     ['/privacy/index.html', '/privacy/'],
     ['/guide/index.html', '/guide/'],
+    ['/en/guide/index.html', '/en/guide/'],
+    ['/mcp/index.html', '/mcp/'],
+    ['/en/mcp/index.html', '/en/mcp/'],
+    ['/faq/index.html', '/faq/'],
+    ['/en/faq/index.html', '/en/faq/'],
     ['/demo/index.html', '/demo/'],
     ['/404.html', '/404'],
   ]);

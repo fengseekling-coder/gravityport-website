@@ -198,3 +198,9 @@ jobs:
 
           gravityport_redirect="$(curl --silent --show-error --head --max-time 20 http://gravityport.azhuilab.com/ | awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' | tr -d '\r')"
           test "$gravityport_redirect" = "https://gravityport.azhuilab.com/"
+
+      - name: Notify IndexNow of sitemap URLs
+        if: steps.cloudflare.outputs.configured == 'true'
+        shell: bash
+        run: |
+          node scripts/notify-indexnow.mjs || echo "::warning::IndexNow notification failed (non-blocking)"

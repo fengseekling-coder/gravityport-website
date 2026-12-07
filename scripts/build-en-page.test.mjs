@@ -198,13 +198,17 @@ test("both home pages carry the hint bar, hidden, linking to the other page", ()
   }
 });
 
-test("the sitemap lists the home, privacy and guide pages and leaves out the demo", () => {
+test("the sitemap lists all public zh/en pages with lastmod and leaves out the demo", () => {
   const sitemap = read("sitemap.xml");
-  assert.match(sitemap, new RegExp(`<loc>${SITE}/</loc>`));
-  assert.match(sitemap, new RegExp(`<loc>${SITE}/en/</loc>`));
-  assert.match(sitemap, new RegExp(`<loc>${SITE}/privacy/</loc>`));
-  assert.match(sitemap, new RegExp(`<loc>${SITE}/guide/</loc>`));
-  assert.match(sitemap, new RegExp(`<loc>${SITE}/en/guide/</loc>`));
+  for (const url of [
+    `${SITE}/`, `${SITE}/en/`,
+    `${SITE}/mcp/`, `${SITE}/en/mcp/`,
+    `${SITE}/faq/`, `${SITE}/en/faq/`,
+    `${SITE}/guide/`, `${SITE}/en/guide/`,
+    `${SITE}/privacy/`, `${SITE}/en/privacy/`,
+  ]) {
+    assert.match(sitemap, new RegExp(`<loc>${url}</loc>\\s*<lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`), `${url} with lastmod`);
+  }
   assert.doesNotMatch(sitemap, /\/demo\//);
 });
 

@@ -13,13 +13,15 @@ export const repoRoot = path.resolve(scriptDir, '..');
 // server-side code, private docs, and anything not yet classified. A root
 // entry that appears in neither list fails the build so the new file has to
 // be sorted into one of them before it can go public by accident.
-const WHITELIST_DIRECTORIES = new Set(['en', 'privacy', 'guide', 'demo', 'site', 'assets']);
+const WHITELIST_DIRECTORIES = new Set(['en', 'privacy', 'guide', 'mcp', 'faq', 'demo', 'site', 'assets']);
 const WHITELIST_ROOT_FILES = new Set([
   'apple-touch-icon.png',
+  'd4f8a2c91b7e4053a6c19e82f03b5d4a.txt',
   'desktop-release-feed.js',
   'favicon.ico',
   'google7924b9f0fcdd77fd.html',
   'index.html',
+  'llms-full.txt',
   'llms.txt',
   'robots.txt',
   'site-config.js',

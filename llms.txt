@@ -1,31 +1,39 @@
 # GravityPort
 
-> GravityPort is a free AI asset manager for ChatGPT, Gemini, Flow, Google AI Studio, Codex, Grok and Jimeng. It automatically captures generated images and videos into a library on your own computer, preserving their prompts, reference images and provenance.
+> GravityPort is a free-to-download AI asset manager for ChatGPT, Gemini, Flow, Google AI Studio, Codex, Grok, Jimeng, and Lovart. It automatically captures generated images and videos into a local library on your own computer, preserving their prompts, reference images, provenance, and version trees, and ships a built-in local stdio MCP server with 25 tools for Claude and Codex.
 
-GravityPort doesn't generate images. It collects them, automatically, from the tools you already use, and runs on Macs with Apple silicon or Intel processors and on Windows 10/11.
+GravityPort doesn't generate images. It collects them automatically from the AI tools you already use, and runs on Macs with Apple silicon or Intel processors (macOS 12+) and on Windows 10/11 (x64).
+
+For the complete single-file reference (all 25 MCP tools, configuration snippets, workflows, and comparison facts), read [llms-full.txt](https://gravityport.azhuilab.com/llms-full.txt).
 
 ## What it does
 
-- Auto-Capture: Automatically captures generated images and videos into your library. ChatGPT, Gemini, Flow, Google AI Studio and Jimeng through the browser extension; Codex and Grok read directly by the desktop app.
-- Prompts & Context: Preserves prompts, reference images, and provenance with every asset.
-- Version Tree: Tracks every round of iterations within a conversation. Images from one ChatGPT conversation line up round by round; compare any two side by side and see which line changed it.
-- Smart Stacks: Organizes related assets by generation source and conversation. Images from one conversation, Flow project or Codex task stack into a single card.
+- Auto-Capture: Automatically captures generated images and videos into your library. ChatGPT, Gemini, Flow, Google AI Studio, Jimeng, and Lovart through the bundled browser extension; Codex and Grok read directly by the desktop app. Pinterest supports manual right-click saving.
+- Prompts & Context: Preserves prompts, user instructions, reference images, and provenance with every asset.
+- Version Tree: Tracks every round of iterations within a conversation. Compare any two versions side by side and inspect which instruction changed the result.
+- Smart Stacks: Organizes related assets by generation source and conversation. Images from one conversation, Flow project, or Codex task stack into a single card.
 - 100% Local: Stores all assets and metadata locally on your device.
-- GravityPort MCP: Enables AI assistants to access and manage your library directly. Connect Claude or Codex to search and use assets, prompts, versions and generation history.
-- Free Download: macOS · Windows · gravityport.azhuilab.com
+- GravityPort MCP: Built-in local stdio MCP server with 25 tools (`npx -y gravityport-mcp` or zero-Node.js desktop app config) enabling Claude Desktop, Claude Code, and Codex to search and manage your library directly.
+- Free Download: macOS · Windows · gravityport.azhuilab.com (source available under PolyForm Shield 1.0.0)
 
 ## Privacy
 
-- No account, no cloud, no sync, no uploads. Originals, Prompts and sources live in a folder you choose.
-- The extension sends images and their source details only to GravityPort on your computer.
-- The desktop app only goes online on its own to check for updates and send an anonymous activity signal at most once a day, neither with assets, Prompts, file names or paths.
+- No account, no cloud, no sync, no uploads. Originals, prompts, and provenance live in a folder you choose.
+- The extension sends images and their source details only to GravityPort on your computer (`127.0.0.1` / `localhost`).
+- Beyond downloading captured media, the desktop app connects online only to check for updates and send an anonymous activity signal at most once a day, neither with assets, prompts, file names, or paths.
 
 ## Pages
 
 - [Home (English)](https://gravityport.azhuilab.com/en/): features, downloads for macOS and Windows, browser extension setup, FAQ
 - [首页（中文）](https://gravityport.azhuilab.com/): the same page in Chinese
-- [Privacy (English)](https://gravityport.azhuilab.com/en/privacy/): what the desktop app and the extension read, store and send, and how to turn things off
-- [隐私政策（中文）](https://gravityport.azhuilab.com/privacy/)
+- [GravityPort MCP (English)](https://gravityport.azhuilab.com/en/mcp/): 3-step setup for Claude Desktop, Claude Code, and Codex, `npx -y gravityport-mcp`, and all 25 MCP tools
+- [GravityPort MCP（中文）](https://gravityport.azhuilab.com/mcp/): MCP 接入配置、典型指令场景与全部 25 个工具速查
+- [FAQ & Comparison (English)](https://gravityport.azhuilab.com/en/faq/): direct answers on auto-saving AI images and prompts locally, workflows, comparison with Eagle and download extensions, and license details
+- [常见问题与方案对比（中文）](https://gravityport.azhuilab.com/faq/): 自动收录、版本树、与通用素材库/插件对比及隐私许可说明
 - [Install the browser extension (English)](https://gravityport.azhuilab.com/en/guide/): load the extension once from the App's folder; picking the folder on Mac and Windows, Edge, moving from an older install, troubleshooting
-- [安装浏览器扩展（中文）](https://gravityport.azhuilab.com/guide/)
+- [安装浏览器扩展（中文）](https://gravityport.azhuilab.com/guide/): 浏览器扩展四步图文安装教程与故障排查
+- [Privacy (English)](https://gravityport.azhuilab.com/en/privacy/): what the desktop app and the extension read, store, and send, and how to turn things off
+- [隐私政策（中文）](https://gravityport.azhuilab.com/privacy/): 桌面版与扩展的数据读取、存储、联网与控制方式
+- [Full LLM reference](https://gravityport.azhuilab.com/llms-full.txt): single-file markdown documentation with all 25 MCP tools and Q&A
+- [npm package: gravityport-mcp](https://www.npmjs.com/package/gravityport-mcp)
 - [Source code on GitHub](https://github.com/fengseekling-coder/gravityport)

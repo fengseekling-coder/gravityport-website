@@ -1,7 +1,7 @@
 """Fetch the website's self-hosted fonts from Google Fonts (all SIL OFL).
 
 The two Chinese faces are subset to exactly the characters the site sets in them,
-read from site/strings.js, site/privacy-strings.js and site/guide-strings.js, so rerun this after changing any display line or proof note:
+read from site/strings.js, site/privacy-strings.js, site/guide-strings.js, site/mcp-strings.js and site/faq-strings.js, so rerun this after changing any display line or proof note:
 
     python3 -I scripts/fetch-site-fonts.py
 
@@ -28,7 +28,7 @@ HAND_WORK = {"signal-3"}
 SKIP_KEYS = {"meta.title"}
 
 
-STRING_FILES = ("strings.js", "privacy-strings.js", "guide-strings.js")
+STRING_FILES = ("strings.js", "privacy-strings.js", "guide-strings.js", "mcp-strings.js", "faq-strings.js")
 
 
 def strings():
