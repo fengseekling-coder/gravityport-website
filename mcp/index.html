@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-page-lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="mc.meta.title">GravityPort MCP：让 Claude 与 Codex 直连本地 AI 素材库</title>
+    <meta name="description" data-i18n-attr="content:mc.meta.description" content="GravityPort 内置本地 stdio MCP 服务器与 25 个工具，支持 Claude Desktop、Claude Code 与 Codex 直接检索、整理并记录本地 AI 图片、视频、提示词、参考图与版本树。无需 Node.js，也可通过 npx -y gravityport-mcp 接入。" />
+    <meta name="theme-color" content="#f2f3f0" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GravityPort" />
+    <meta property="og:locale" data-i18n-attr="content:mc.meta.ogLocale" content="zh_CN" />
+    <meta property="og:title" data-i18n-attr="content:mc.meta.title" content="GravityPort MCP：让 Claude 与 Codex 直连本地 AI 素材库" />
+    <meta property="og:description" data-i18n-attr="content:mc.meta.description" content="GravityPort 内置本地 stdio MCP 服务器与 25 个工具，支持 Claude Desktop、Claude Code 与 Codex 直接检索、整理并记录本地 AI 图片、视频、提示词、参考图与版本树。无需 Node.js，也可通过 npx -y gravityport-mcp 接入。" />
+    <meta property="og:url" data-i18n-attr="content:mc.meta.ogUrl" content="https://gravityport.azhuilab.com/mcp/" />
+    <meta property="og:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" data-i18n-attr="content:mc.meta.ogImageAlt" content="GravityPort MCP：让 Claude 与 Codex 直连本地 AI 素材库" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <link rel="canonical" href="https://gravityport.azhuilab.com/mcp/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://gravityport.azhuilab.com/mcp/" />
+    <link rel="alternate" hreflang="en" href="https://gravityport.azhuilab.com/en/mcp/" />
+    <link rel="alternate" hreflang="x-default" href="https://gravityport.azhuilab.com/en/mcp/" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "@id": "https://gravityport.azhuilab.com/mcp/#article",
+          "url": "https://gravityport.azhuilab.com/mcp/",
+          "headline": "GravityPort MCP：让 Claude 与 Codex 直连本地 AI 素材库",
+          "description": "GravityPort 内置本地 stdio MCP 服务器与 25 个工具，支持 Claude Desktop、Claude Code 与 Codex 直接检索、整理并记录本地 AI 图片、视频、提示词、参考图与版本树。无需 Node.js，也可通过 npx -y gravityport-mcp 接入。",
+          "inLanguage": "zh-CN",
+          "dateModified": "2026-12-06",
+          "isPartOf": { "@id": "https://gravityport.azhuilab.com/#website" },
+          "about": { "@id": "https://gravityport.azhuilab.com/#app" },
+          "author": { "@id": "https://gravityport.azhuilab.com/#organization" },
+          "publisher": { "@id": "https://gravityport.azhuilab.com/#organization" },
+          "image": "https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg"
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="../assets/gravityport-mark.svg?v=20261029-w2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="preload" href="../assets/fonts/archivo-latin.woff2?v=20261029-w2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/noto-sans-sc-900.woff2?v=20261206-seogeo" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/fragment-mono-latin.woff2?v=20261029-w2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../site/press.css?v=20261206-seogeo" />
+    <script src="../site/boot.js?v=20261129-guidelang"></script>
+    <script src="../site/strings.js?v=20261206-seogeo" defer></script>
+    <script src="../site/mcp-strings.js?v=20261206-seogeo" defer></script>
+    <script src="../site/press.js?v=20261203-source" defer></script>
+  </head>
+  <body class="page-mcp">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4.8 13a4.7 4.7 0 0 1 6.6-6.7l.6.6.6-.6a4.7 4.7 0 0 1 6.6 6.7Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l.7 12a1.5 1.5 0 0 0 1.5 1.5h5.6a1.5 1.5 0 0 0 1.5-1.5L17 7M10 10.5v6M14 10.5v6" /></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6.5L18.5 9" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M6.5 17.5l11-11" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4.5 4.5" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 4-.5 2-2 .9-1.9-.5-2 3.4 1.4 1.5v2.4l-1.4 1.5 2 3.4 1.9-.5 2 .9.5 2h4l.5-2 2-.9 1.9.5 2-3.4-1.4-1.5v-2.4l1.4-1.5-2-3.4-1.9.5-2-.9-.5-2Z" /><circle cx="11.5" cy="12" r="3" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="m4 13 2.5-8h11l2.5 8v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V13Z" /><path d="M4 13h5l1.5 3h3l1.5-3h5" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4ZM4 12l8 4 8-4M4 16l8 4 8-4" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M15.5 5.5v-1A1.5 1.5 0 0 0 14 3H4.5A1.5 1.5 0 0 0 3 4.5V14a1.5 1.5 0 0 0 1.5 1.5h1" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 3-3 4 4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H10l2.5 3h6A1.5 1.5 0 0 1 20 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m0 0 6-6m-6 6-6-6" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><ellipse cx="12" cy="12" rx="3.5" ry="8" /><path d="M4 12h16" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4.5 10.5 9 15" /><path d="M5 10.5h9.5a5 5 0 0 1 0 10H11" /></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path class="solid" d="M16.4 12.8c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3.1-.8 1.4 0 1.8.8 3.1.8 1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.6-1-2.7-3.8ZM14.1 5.9c.6-.8 1.1-1.9 1-3-1 .1-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z" /></symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24"><path class="solid" d="M3.5 5.6 10.3 4.7v6.6H3.5Zm7.6-1 9.4-1.3v8h-9.4Zm-7.6 7.6h6.8v6.6l-6.8-.9Zm7.6 0h9.4v8.1l-9.4-1.3Z" /></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H4V7a1 1 0 0 1 1-1h4Z" /></symbol>
+    </svg>
+
+    <a class="skip" href="#main" data-i18n="nav.skip">跳到正文</a>
+
+    <header class="masthead" data-masthead>
+      <div class="masthead__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页">
+          <img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="28" height="28" />
+          <span>GravityPort</span>
+        </a>
+        <nav class="masthead__nav" id="site-nav" data-i18n-attr="aria-label:nav.label" aria-label="主导航">
+          <a href="../#context" data-i18n="nav.features">功能</a>
+          <a href="../#sources" data-i18n="nav.sources">来源</a>
+          <a href="../#organize" data-i18n="nav.demo">演示</a>
+          <a href="./" aria-current="true" data-i18n="nav.mcp">MCP</a>
+          <a href="../privacy/" data-i18n="nav.privacy">隐私</a>
+          <a href="../#download" data-i18n="nav.download">下载</a>
+          <a href="../guide/" data-i18n="nav.guide">指南</a>
+          <button class="masthead__contact" type="button" data-community-open data-i18n="nav.contact">联系</button>
+        </nav>
+        <div class="masthead__tools">
+          <a class="lang" href="/en/mcp/" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="切换到英文">
+            <span data-lang-option="zh">中</span><i aria-hidden="true">/</i><span data-lang-option="en">EN</span>
+          </a>
+          <a class="masthead__cta" href="../#download" data-i18n="nav.cta">下载</a>
+          <button class="masthead__menu" type="button" aria-controls="site-nav" aria-expanded="false" data-menu-toggle data-i18n-attr="aria-label:nav.menu" aria-label="打开导航">
+            <svg aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- SHEET: intro -->
+      <section class="sheet sheet--ink" id="top" aria-labelledby="mc-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro" data-print>
+              <h1 class="display" id="mc-title" data-i18n-html="mc.title">GravityPort<br />MCP</h1>
+              <p class="intro__lede" data-i18n="mc.lede">GravityPort 内置本地 stdio MCP 服务器，提供 25 个工具。接入 Claude Desktop、Claude Code、Codex 或任意 MCP 客户端后，AI 助手可以直接检索与管理你电脑上的 AI 图片、视频、提示词、参考图、堆叠与版本树。</p>
+            </div>
+            <div class="keys" data-print>
+              <h2 class="keys__label mono" data-i18n="mc.keys.label">核心特性</h2>
+              <ul class="keys__list">
+                <li><strong data-i18n="mc.k1.title">内置 25 个工具</strong><span data-i18n="mc.k1.body">覆盖素材检索、按时间筛选、读写提示词、管理堆叠、版本树追踪、生成记录与脱敏溯源导出。</span></li>
+                <li><strong data-i18n="mc.k2.title">免装 Node.js</strong><span data-i18n="mc.k2.body">桌面版直接内置 MCP 服务器，在「设置 → 连接」一键复制配置；也提供 npx -y gravityport-mcp 通用入口。</span></li>
+                <li><strong data-i18n="mc.k3.title">主流客户端通用</strong><span data-i18n="mc.k3.body">适配 Claude Desktop、Claude Code、Codex 以及所有支持标准 stdio 协议的 MCP 客户端。</span></li>
+                <li><strong data-i18n="mc.k4.title">100% 本地 stdio</strong><span data-i18n="mc.k4.body">不开放网络端口，默认不运行，仅在你主动将配置写入指定 AI 客户端后生效。</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 01 / 03</span><span class="mono">K FLOOD</span><span class="mono">MCP · 25 TOOLS · STDIO</span></p>
+      </section>
+
+      <!-- SHEET: setup & examples -->
+      <section class="sheet sheet--stock" id="setup" aria-labelledby="mc-setup-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro" data-print>
+              <h2 class="display" id="mc-setup-title" data-i18n-html="mc.setup.title">三步接入<br />AI 助手。</h2>
+              <p class="intro__lede" data-i18n="mc.setup.lede">推荐直接从 GravityPort 桌面端复制适配当前系统的配置，无需安装 Node.js 或拉取源码；如果已安装 Node.js 18 及以上，也可以直接使用 npm 包。</p>
+            </div>
+
+            <div class="mc-setup" data-print>
+              <ol class="install__steps">
+                <li>
+                  <span class="install__n mono">01</span>
+                  <div>
+                    <h3 data-i18n="mc.s1.title">安装并启动 GravityPort</h3>
+                    <p data-i18n="mc.s1.body">先下载并打开一次 GravityPort 桌面版，建立或选定你的本地素材库目录。</p>
+                    <a class="install__more" href="../#download" data-i18n="mc.s1.cta">前往下载桌面版</a>
+                  </div>
+                </li>
+                <li>
+                  <span class="install__n mono">02</span>
+                  <div>
+                    <h3 data-i18n="mc.s2.title">在设置中复制现成配置</h3>
+                    <p data-i18n="mc.s2.body">打开 GravityPort，进入「设置 → 连接 → AI 助手（MCP）」，选择 Claude Desktop、Claude Code 或 Codex，点击「复制」。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="install__n mono">03</span>
+                  <div>
+                    <h3 data-i18n="mc.s3.title">粘贴生效并重启客户端</h3>
+                    <p data-i18n="mc.s3.body">Claude Desktop 将配置粘贴至客户端配置文件后重启；Claude Code 与 Codex 直接将复制的指令发给助手即可自动写入并替换旧条目。</p>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="mc-configs">
+                <h3 class="mc-subhead" data-i18n="mc.cfg.title">配置示例</h3>
+
+                <article class="mc-card">
+                  <div class="mc-card__head">
+                    <h4 data-i18n="mc.cfg.npx.title">方式 A：通过 npx 接入（推荐，跨 macOS / Windows）</h4>
+                    <span class="mc-copywrap">
+                      <button class="mc-copy" type="button" data-copy-text="{&#10;  &quot;mcpServers&quot;: {&#10;    &quot;gravityport&quot;: {&#10;      &quot;command&quot;: &quot;npx&quot;,&#10;      &quot;args&quot;: [&quot;-y&quot;, &quot;gravityport-mcp&quot;]&#10;    }&#10;  }&#10;}" data-i18n-attr="aria-label:mc.copyLabel" aria-label="复制 MCP 配置"><span data-i18n="download.copy">复制</span></button>
+                      <span class="mc-status mono" role="status" data-copy-status></span>
+                    </span>
+                  </div>
+                  <pre class="cmd mono"><code>{
+  <span class="tok-key">"mcpServers"</span>: {
+    <span class="tok-key">"gravityport"</span>: {
+      <span class="tok-key">"command"</span>: <span class="tok-str">"npx"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"-y"</span>, <span class="tok-str">"gravityport-mcp"</span>]
+    }
+  }
+}</code></pre>
+                  <p class="mc-card__note" data-i18n="mc.cfg.npx.note">需要 Node.js 18 及以上版本。运行后会自动定位电脑上已安装的 GravityPort 桌面版；如未安装，会提示 AI 助手引导安装。</p>
+                </article>
+
+                <article class="mc-card">
+                  <div class="mc-card__head">
+                    <h4 data-i18n="mc.cfg.app.title">方式 B：直连 macOS 桌面版内置服务器（免 Node.js）</h4>
+                    <span class="mc-copywrap">
+                      <button class="mc-copy" type="button" data-copy-text="{&#10;  &quot;mcpServers&quot;: {&#10;    &quot;gravityport&quot;: {&#10;      &quot;command&quot;: &quot;/Applications/GravityPort.app/Contents/MacOS/GravityPort&quot;,&#10;      &quot;args&quot;: [&quot;/Applications/GravityPort.app/Contents/Resources/app.asar/mcp/server.mjs&quot;],&#10;      &quot;env&quot;: { &quot;ELECTRON_RUN_AS_NODE&quot;: &quot;1&quot; }&#10;    }&#10;  }&#10;}" data-i18n-attr="aria-label:mc.copyLabel" aria-label="复制 MCP 配置"><span data-i18n="download.copy">复制</span></button>
+                      <span class="mc-status mono" role="status" data-copy-status></span>
+                    </span>
+                  </div>
+                  <pre class="cmd mono"><code>{
+  <span class="tok-key">"mcpServers"</span>: {
+    <span class="tok-key">"gravityport"</span>: {
+      <span class="tok-key">"command"</span>: <span class="tok-str">"/Applications/GravityPort.app/Contents/MacOS/GravityPort"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"/Applications/GravityPort.app/Contents/Resources/app.asar/mcp/server.mjs"</span>],
+      <span class="tok-key">"env"</span>: { <span class="tok-key">"ELECTRON_RUN_AS_NODE"</span>: <span class="tok-str">"1"</span> }
+    }
+  }
+}</code></pre>
+                  <p class="mc-card__note" data-i18n="mc.cfg.app.note">Windows 的桌面端安装路径随系统用户目录变化，请直接通过 GravityPort「设置 → 连接」点击复制获取精确路径。</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="mc-examples" id="examples" data-print>
+              <div class="intro intro--compact">
+                <h2 class="mc-section-title" data-i18n="mc.ex.title">典型使用场景</h2>
+                <p class="intro__lede" data-i18n="mc.ex.lede">连上 GravityPort MCP 后，你可以直接用自然语言让 Claude 或 Codex 跨时间、跨来源调用本地素材库。</p>
+              </div>
+              <ul class="mc-prompts">
+                <li>
+                  <p class="mc-prompts__label mono" data-i18n="mc.ex1.label">按主题与时间找图</p>
+                  <p class="mc-prompts__ask" data-i18n="mc.ex1.ask">「把上周在 ChatGPT 里做的茶主题海报都找出来，列出每张图的提示词和本地路径。」</p>
+                  <p class="mc-prompts__tools mono" data-i18n="mc.ex1.tools">调用工具：asset_search · asset_get</p>
+                </li>
+                <li>
+                  <p class="mc-prompts__label mono" data-i18n="mc.ex2.label">追溯多轮改图变化</p>
+                  <p class="mc-prompts__ask" data-i18n="mc.ex2.ask">「查看这张海报的完整版本树，告诉我第 3 轮是哪一句指令改变了画面光线。」</p>
+                  <p class="mc-prompts__tools mono" data-i18n="mc.ex2.tools">调用工具：asset_version_history · asset_recipe_history</p>
+                </li>
+                <li>
+                  <p class="mc-prompts__label mono" data-i18n="mc.ex3.label">批量整理与建堆叠</p>
+                  <p class="mc-prompts__ask" data-i18n="mc.ex3.ask">「把这 6 张新品宣传图合并成一个名为『秋季海报』的堆叠，选第 2 张做封面并打上『已定稿』标签。」</p>
+                  <p class="mc-prompts__tools mono" data-i18n="mc.ex3.tools">调用工具：stack_create · asset_update_metadata</p>
+                </li>
+                <li>
+                  <p class="mc-prompts__label mono" data-i18n="mc.ex4.label">导出脱敏溯源或导图</p>
+                  <p class="mc-prompts__ask" data-i18n="mc.ex4.ask">「把当前项目目录下的渲染图导入素材库，并导出不含本机路径的创作溯源记录。」</p>
+                  <p class="mc-prompts__tools mono" data-i18n="mc.ex4.tools">调用工具：asset_import_folder · asset_provenance_export</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 02 / 03</span><span class="mono">K + 802 FLUO</span><span class="mono">SETUP · NPX · WORKFLOWS</span></p>
+      </section>
+
+      <!-- SHEET: tools & boundaries -->
+      <section class="sheet sheet--ink" id="tools" aria-labelledby="mc-tools-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro" data-print>
+              <h2 class="display" id="mc-tools-title" data-i18n-html="mc.tools.title">全部 25 个<br />MCP 工具。</h2>
+              <p class="intro__lede" data-i18n="mc.tools.lede">按功能分为 8 组，涵盖检索、入库、编辑、回收站、堆叠、版本树、生成记录与脱敏导出。</p>
+            </div>
+
+            <div class="mc-toolgroups" data-print>
+              <section class="mc-group" aria-labelledby="g-search">
+                <h3 id="g-search" class="mono" data-i18n="mc.g.search">检索与读取（3）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_search</dt><dd data-i18n="mc.t.asset_search">按关键词（提示词、指令、标签、备注）与时间范围组合检索素材。</dd></div>
+                  <div><dt class="mono">asset_list</dt><dd data-i18n="mc.t.asset_list">按条件与分页列出本地素材库中的图片与视频。</dd></div>
+                  <div><dt class="mono">asset_get</dt><dd data-i18n="mc.t.asset_get">获取单条素材的完整元数据、提示词、参考图、来源与本地文件路径。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-add">
+                <h3 id="g-add" class="mono" data-i18n="mc.g.add">新增与导入（2）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_create</dt><dd data-i18n="mc.t.asset_create">在素材库中登记新生成的图片或视频，并关联提示词与生成来源。</dd></div>
+                  <div><dt class="mono">asset_import_folder</dt><dd data-i18n="mc.t.asset_import_folder">将电脑中指定文件夹的图片与视频批量导入素材库。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-edit">
+                <h3 id="g-edit" class="mono" data-i18n="mc.g.edit">编辑与标注（3）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_update_metadata</dt><dd data-i18n="mc.t.asset_update_metadata">更新素材标题、备注、标签、收藏状态或所属分组。</dd></div>
+                  <div><dt class="mono">asset_attach_prompt</dt><dd data-i18n="mc.t.asset_attach_prompt">为已有素材补充或更新提示词与用户指令文本。</dd></div>
+                  <div><dt class="mono">asset_duplicate</dt><dd data-i18n="mc.t.asset_duplicate">在素材库中复制一条素材记录。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-trash">
+                <h3 id="g-trash" class="mono" data-i18n="mc.g.trash">回收站（2）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_trash</dt><dd data-i18n="mc.t.asset_trash">将素材移入回收站（保留 90 天，支持随时恢复）。</dd></div>
+                  <div><dt class="mono">asset_restore</dt><dd data-i18n="mc.t.asset_restore">将回收站中的素材恢复回素材库。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-stacks">
+                <h3 id="g-stacks" class="mono" data-i18n="mc.g.stacks">堆叠管理（7）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">stack_list</dt><dd data-i18n="mc.t.stack_list">列出素材库中已有的所有堆叠。</dd></div>
+                  <div><dt class="mono">stack_get</dt><dd data-i18n="mc.t.stack_get">查看单个堆叠的封面、名称及有序成员列表。</dd></div>
+                  <div><dt class="mono">stack_create</dt><dd data-i18n="mc.t.stack_create">新建命名堆叠，并可选指定封面素材。</dd></div>
+                  <div><dt class="mono">stack_rename</dt><dd data-i18n="mc.t.stack_rename">重命名已有堆叠。</dd></div>
+                  <div><dt class="mono">stack_add_assets</dt><dd data-i18n="mc.t.stack_add_assets">将一项或多项素材加入指定堆叠。</dd></div>
+                  <div><dt class="mono">stack_remove_assets</dt><dd data-i18n="mc.t.stack_remove_assets">将素材移出堆叠，保留素材本身。</dd></div>
+                  <div><dt class="mono">stack_dissolve</dt><dd data-i18n="mc.t.stack_dissolve">解散堆叠为独立素材卡片，不删除任何素材。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-versions">
+                <h3 id="g-versions" class="mono" data-i18n="mc.g.versions">版本树（3）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_version_create</dt><dd data-i18n="mc.t.asset_version_create">在父素材下记录新的修改或迭代版本。</dd></div>
+                  <div><dt class="mono">asset_version_history</dt><dd data-i18n="mc.t.asset_version_history">获取素材的完整版本树与多轮演进关系。</dd></div>
+                  <div><dt class="mono">asset_recipe_history</dt><dd data-i18n="mc.t.asset_recipe_history">回溯各版本之间的提示词与配方变更历史。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-gen">
+                <h3 id="g-gen" class="mono" data-i18n="mc.g.gen">生成记录与脉络（4）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">generation_record</dt><dd data-i18n="mc.t.generation_record">记录一次生成事件的来源工具、模型与提示词上下文。</dd></div>
+                  <div><dt class="mono">generation_list</dt><dd data-i18n="mc.t.generation_list">列出素材库中保存的生成事件记录。</dd></div>
+                  <div><dt class="mono">generation_relation_record</dt><dd data-i18n="mc.t.generation_relation_record">建立生成结果与源素材或参考图之间的关联关系。</dd></div>
+                  <div><dt class="mono">generation_lineage</dt><dd data-i18n="mc.t.generation_lineage">追踪多次生成与二次编辑之间的完整血缘链。</dd></div>
+                </dl>
+              </section>
+
+              <section class="mc-group" aria-labelledby="g-export">
+                <h3 id="g-export" class="mono" data-i18n="mc.g.export">溯源导出（1）</h3>
+                <dl class="mc-tools">
+                  <div><dt class="mono">asset_provenance_export</dt><dd data-i18n="mc.t.asset_provenance_export">导出不含本机文件路径与系统用户名的脱敏创作溯源记录。</dd></div>
+                </dl>
+              </section>
+            </div>
+
+            <h3 class="gd-faq__title" id="mcp-faq" data-i18n="mc.faq.title">MCP 常见问题与边界</h3>
+            <div class="faq" data-print>
+              <details open><summary data-i18n="mc.q1">GravityPort MCP 会对外开放网络端口吗？</summary><p data-i18n="mc.a1">不会。GravityPort MCP 采用标准本地 stdio 通信，不监听外部端口，也不依赖云端中转。未在 AI 客户端写入配置前，MCP 服务默认不会运行。</p></details>
+              <details open><summary data-i18n="mc.q2">连上 AI 助手后，我的素材隐私边界是什么？</summary><p><span data-i18n="mc.a2">GravityPort 本身不上传你的素材。但当你允许 Claude、Codex 等 AI 助手通过 MCP 读取素材、提示词或路径后，你交给该助手的信息会受该 AI 服务自身隐私政策约束。随时从客户端配置文件中删除 gravityport 项即可断开。详情见</span> <a href="../privacy/#mcp" data-i18n="mc.a2link">隐私政策</a><span data-i18n="mc.a2end">。</span></p></details>
+              <details><summary data-i18n="mc.q3">还没打开过 GravityPort 桌面版，AI 客户端能列出工具吗？</summary><p data-i18n="mc.a3">可以。即使尚未初始化素材库，MCP 也能正常列出全部 25 个工具；实际调用工具时若找不到素材库，会明确提示先打开 GravityPort 桌面版，不会在后台静默新建空库。</p></details>
+              <details><summary data-i18n="mc.q4">MCP 能用来自动抓取网页里的 ChatGPT 生图吗？</summary><p><span data-i18n="mc.a4">自动收录网页生图由内置浏览器扩展和桌面端来源同步完成，MCP 专注「检索、整理、追溯与复用」已收录的本地素材库。更多产品问题与方案对比请查看</span> <a href="../faq/" data-i18n="mc.a4link">常见问题与对比</a><span data-i18n="mc.a4end">。</span></p></details>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 03 / 03</span><span class="mono">K FLOOD</span><span class="mono">25 TOOLS · PRIVACY BOUNDARY</span></p>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页"><img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="24" height="24" /><span>GravityPort</span></a>
+        <p class="colophon__line" data-i18n="footer.line">让每一次 AI 创作，有迹可循</p>
+      </div>
+      <nav class="colophon__links" data-i18n-attr="aria-label:footer.label" aria-label="页脚导航">
+        <a href="../guide/" data-i18n="footer.guide">安装扩展</a>
+        <a href="./" aria-current="page" data-i18n="footer.mcp">MCP 接入</a>
+        <a href="../faq/" data-i18n="footer.faq">常见问题</a>
+        <a href="../privacy/" data-i18n="footer.privacy">隐私政策</a>
+        <button class="textlink" type="button" data-community-open data-i18n="footer.community">WeChat</button>
+      </nav>
+      <p class="colophon__slug mono"><span>© <span data-year>2026</span> GravityPort</span><span data-i18n="footer.local">所有素材均存储于本地设备</span></p>
+    </footer>
+
+    <dialog class="contact" data-community-dialog aria-labelledby="contact-title">
+      <div class="contact__trim">
+        <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+        <img class="contact__code" src="../assets/gravityport-wechat-qr.svg" alt="" width="488" height="488" loading="lazy" data-i18n-attr="alt:community.alt" />
+        <div class="contact__head">
+          <h2 id="contact-title" data-i18n="community.title">联系</h2>
+          <form method="dialog"><button class="contact__close" type="submit" aria-label="关闭" data-i18n-attr="aria-label:community.close"><svg aria-hidden="true"><use href="#i-close" /></svg></button></form>
+        </div>
+        <dl class="contact__rows">
+          <div class="contact__row">
+            <dt data-i18n="community.wechat">WeChat</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="TrueSeaAi" aria-label="复制微信号 TrueSeaAi" data-i18n-attr="aria-label:community.copyLabel">TrueSeaAi<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+          <div class="contact__row contact__row--links">
+            <dt class="sr-only" data-i18n="community.channels">社群</dt>
+            <dd><a href="https://discord.gg/rArXAShSkQ" target="_blank" rel="noreferrer">Discord<svg aria-hidden="true"><use href="#i-external" /></svg></a><a href="https://chat.whatsapp.com/DIC3kaMDQs6L43wD8LXpBa?mode=gi_t" target="_blank" rel="noreferrer">WhatsApp<svg aria-hidden="true"><use href="#i-external" /></svg></a></dd>
+          </div>
+          <div class="contact__row">
+            <dt data-i18n="community.mail">邮箱</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="fengseekling@gmail.com" aria-label="复制邮箱 fengseekling@gmail.com" data-i18n-attr="aria-label:community.copyMail">fengseekling@gmail.com<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+  </body>
+</html>

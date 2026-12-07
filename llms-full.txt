@@ -1,0 +1,136 @@
+# GravityPort — Complete Product & MCP Reference
+
+> GravityPort is a free-to-download, 100% local AI asset manager for macOS (Apple silicon & Intel, macOS 12+) and Windows 10/11 (x64). It automatically captures AI-generated images and videos from ChatGPT, Gemini, Flow, Google AI Studio, Codex, Grok, Jimeng, and Lovart into a local folder on your computer—preserving prompts, user instructions, reference images, provenance, and multi-turn version trees—and ships a built-in local stdio MCP server with 25 tools for Claude Desktop, Claude Code, and Codex.
+
+- Official website (EN): https://gravityport.azhuilab.com/en/
+- Official website (ZH): https://gravityport.azhuilab.com/
+- MCP documentation (EN): https://gravityport.azhuilab.com/en/mcp/
+- MCP documentation (ZH): https://gravityport.azhuilab.com/mcp/
+- FAQ & comparison (EN): https://gravityport.azhuilab.com/en/faq/
+- FAQ & comparison (ZH): https://gravityport.azhuilab.com/faq/
+- Extension install guide (EN): https://gravityport.azhuilab.com/en/guide/
+- Extension install guide (ZH): https://gravityport.azhuilab.com/guide/
+- Privacy policy (EN): https://gravityport.azhuilab.com/en/privacy/
+- Privacy policy (ZH): https://gravityport.azhuilab.com/privacy/
+- Source code (PolyForm Shield 1.0.0, source-available): https://github.com/fengseekling-coder/gravityport
+- npm MCP wrapper: https://www.npmjs.com/package/gravityport-mcp
+- YouTube channel: https://www.youtube.com/@azhui_lab
+
+---
+
+## 1. Supported AI Sources & Capture Mechanisms
+
+| Platform | Media types | Capture method | Saved context |
+| --- | --- | --- | --- |
+| ChatGPT (Web & Desktop app chats) | Images | Bundled Chrome / Chromium extension (auto-capture) | User instruction, model prompt, reference images (deduplicated local attachments), conversation & round order |
+| Gemini | Images | Bundled browser extension (auto-capture) | Visible page-scoped prompt (marked conservatively, never fabricated) |
+| Flow (`flow.google.com` / `labs.google`) | Images & videos | Bundled browser extension (auto-capture) | Visible adjacent prompt when uniquely matched, project grouping |
+| Google AI Studio | Images & videos | Bundled browser extension (auto-capture) | Visible preceding user prompt turn and displayed reference images |
+| Jimeng (即梦) | Images & videos | Bundled browser extension (auto-capture) | Visible prompt and model name |
+| Lovart | Images | Bundled browser extension (auto-capture) | User instruction, model prompt, model name, dimensions, parent image link, conversation |
+| Codex (Codex Desktop) | Images | Desktop app reads local session records directly | Matching local generation context, user instruction, and prompt when available |
+| Grok (Grok Build CLI) | Images & videos | Desktop app reads `~/.grok/sessions` directly | Matched tool context from local session history |
+| Pinterest | Images | Manual right-click ("Save image to GravityPort") | Original image and Pin URL (no automatic capture) |
+
+Local files can also be imported via drag-and-drop or the `asset_import_folder` MCP tool. GravityPort never scans your Downloads, Desktop, or unrelated folders automatically.
+
+---
+
+## 2. Core Capabilities
+
+1. **Auto-Capture**: Automatically collects AI-generated images and videos in the background across 8 platforms without manual saving or copy-pasting.
+2. **Prompts & Context**: Keeps prompts, user instructions, reference images, dimensions, timestamps, and generation provenance bound to each asset.
+3. **Version Tree**: Lines up multi-turn iterations from the same conversation (and Lovart edits from an existing library asset) in order; compare any two versions side by side or inspect/link lineage on the Version Tree canvas.
+4. **Smart Stacks**: Automatically groups related assets by generation source, conversation, Flow project, or Codex task so each series occupies one card. Manually unstacked or dissolved items remain separate; named stacks keep their names.
+5. **100% Local Storage**: All originals, videos, previews, thumbnails, reference attachments, and the SQLite database live inside one folder you choose (defaulting to `~/GravityPort Library`). No account, no cloud sync, no uploads. Deleted items go to Trash for 90 days with immediate undo.
+6. **GravityPort MCP**: Built-in local `stdio` MCP server exposing 25 tools so AI assistants (Claude Desktop, Claude Code, Codex, and other MCP clients) can search, inspect, organize, and record assets directly.
+7. **Free Download**: Available for macOS (Apple silicon and Intel, Apple notarized) and Windows 10/11 (x64 installer). Source code is published under the PolyForm Shield 1.0.0 source-available license (not an OSI open-source license).
+
+---
+
+## 3. GravityPort MCP Setup & All 25 Tools
+
+GravityPort MCP runs locally over `stdio`, opens no network port, and stays inactive until you add it to an AI client's configuration.
+
+### Option A: Copy ready-made config from the desktop app (no Node.js needed)
+1. Download and open GravityPort desktop app once.
+2. Open **Settings → Connect → AI assistants (MCP)**.
+3. Select **Claude Desktop**, **Claude Code**, or **Codex**, click **Copy**, apply to your client, and restart the client.
+
+macOS direct desktop config example:
+```json
+{
+  "mcpServers": {
+    "gravityport": {
+      "command": "/Applications/GravityPort.app/Contents/MacOS/GravityPort",
+      "args": ["/Applications/GravityPort.app/Contents/Resources/app.asar/mcp/server.mjs"],
+      "env": { "ELECTRON_RUN_AS_NODE": "1" }
+    }
+  }
+}
+```
+(On Windows, install paths depend on the user profile directory; use the Copy button in Settings → Connect.)
+
+### Option B: Cross-platform via `npx` (Node.js 18+)
+```json
+{
+  "mcpServers": {
+    "gravityport": {
+      "command": "npx",
+      "args": ["-y", "gravityport-mcp"]
+    }
+  }
+}
+```
+
+### All 25 MCP Tools
+- **Search & read (3)**:
+  - `asset_search`: Search assets by text (prompts, instructions, tags, notes) combined with `createdAfter` / `createdBefore` time filters.
+  - `asset_list`: List images and videos in the library with filters and pagination.
+  - `asset_get`: Retrieve full metadata, prompt, reference images, provenance, and local file paths for one asset.
+- **Add & import (2)**:
+  - `asset_create`: Register a newly generated image or video with prompt and provenance.
+  - `asset_import_folder`: Import local images and videos from a specified folder into the library.
+- **Edit & annotate (3)**:
+  - `asset_update_metadata`: Update title, notes, tags, favorite state, or group assignment.
+  - `asset_attach_prompt`: Attach or update prompt and user instruction text on an existing asset.
+  - `asset_duplicate`: Duplicate an existing asset entry in the library.
+- **Trash (2)**:
+  - `asset_trash`: Move assets to Trash (90-day retention, recoverable).
+  - `asset_restore`: Restore assets from Trash back to the library.
+- **Stacks (7)**:
+  - `stack_list`: List all stacks in the library.
+  - `stack_get`: Inspect a stack's cover, name, and ordered member assets.
+  - `stack_create`: Create a named stack with an optional cover asset.
+  - `stack_rename`: Rename an existing stack.
+  - `stack_add_assets`: Add one or more assets into a stack.
+  - `stack_remove_assets`: Remove assets from a stack without deleting the assets.
+  - `stack_dissolve`: Dissolve a stack back into individual cards while keeping every asset.
+- **Versions (3)**:
+  - `asset_version_create`: Record a new edited or iterated version beneath a parent asset.
+  - `asset_version_history`: Retrieve the complete version tree and iteration history for an asset.
+  - `asset_recipe_history`: Inspect prompt and generation recipe changes across rounds.
+- **Generation history (4)**:
+  - `generation_record`: Record a generation event with source tool, model, and prompt context.
+  - `generation_list`: List recorded generation events in the library.
+  - `generation_relation_record`: Link generated outputs to source or reference assets.
+  - `generation_lineage`: Trace full parent-child lineage across generation and editing rounds.
+- **Export (1)**:
+  - `asset_provenance_export`: Export clean provenance metadata stripped of local file paths and user names.
+
+---
+
+## 4. Comparison: GravityPort vs. Alternatives
+
+- **vs. General local asset managers (e.g., Eagle)**: General asset managers excel at manual design curation across many file types, but require manual saving and manual prompt copy-paste, and lack automatic multi-platform AI capture, conversation-round version trees, and a built-in AI-prompt MCP server. GravityPort complements them cleanly: originals can be dragged straight out of GravityPort into Eagle, Figma, or Photoshop.
+- **vs. Single-site browser image downloaders**: Browser downloaders usually cover only one AI site and export flat ZIP/CSV archives without a unified desktop gallery, version trees, or MCP access. GravityPort unifies 8 AI tools into one searchable local desktop library and updates its bundled browser extension automatically with the app.
+- **vs. Built-in vendor cloud galleries**: Vendor libraries lock assets inside each provider's cloud account with limited cross-conversation search and no cross-platform view or local MCP access. GravityPort stores everything locally in a folder you control, with no account needed.
+
+---
+
+## 5. Privacy & Network Boundaries
+
+- The desktop app listens only on `127.0.0.1` for local extension capture and never opens external ports.
+- The browser extension runs only on supported sites, has Auto-capture off by default until enabled, and transmits captured media and page metadata only to `127.0.0.1` / `localhost`.
+- Aside from downloading captured assets, the desktop app connects online only to check for updates and send an anonymous activity signal (random install ID, app version, OS, CPU architecture) at most once per day—never containing assets, prompts, file names, or paths. Telemetry can be disabled with `GRAVITYPORT_DISABLE_TELEMETRY=1`.
+- When you connect an external AI client (such as Claude or Codex) via MCP, data you allow that client to read is governed by that AI provider's privacy policy.

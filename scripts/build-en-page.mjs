@@ -148,7 +148,10 @@ function englishJsonLd(en) {
         "name": "azhuilab",
         "url": `${SITE}/`,
         "logo": `${SITE}/apple-touch-icon.png`,
-        "sameAs": ["https://github.com/fengseekling-coder/gravityport"]
+        "sameAs": [
+          "https://github.com/fengseekling-coder/gravityport",
+          "https://www.youtube.com/@azhui_lab"
+        ]
       },
       {
         "@type": "WebSite",
@@ -182,11 +185,25 @@ function englishJsonLd(en) {
         "description": en["meta.description"],
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "macOS (Apple silicon, Intel), Windows 10, Windows 11",
+        "softwareRequirements": "macOS 12 or later (Apple silicon or Intel), or Windows 10/11 (x64)",
         "inLanguage": ["en", "zh-CN"],
         "image": image,
         "screenshot": image,
         "downloadUrl": `${SITE}/en/#download`,
-        "sameAs": ["https://github.com/fengseekling-coder/gravityport"],
+        "license": "https://github.com/fengseekling-coder/gravityport/blob/main/LICENSE",
+        "featureList": [
+          "Auto-capture images and videos from ChatGPT, Gemini, Flow, Google AI Studio, Codex, Grok, Jimeng, and Lovart",
+          "Preserve prompts, user instructions, reference images, and generation provenance locally",
+          "Track conversation iterations in a Version Tree with side-by-side comparison",
+          "Organize related assets automatically by generation source and conversation (Smart Stacks)",
+          "100% local storage with no account and no cloud uploads",
+          "Built-in local stdio GravityPort MCP server with 25 tools for Claude and Codex"
+        ],
+        "sameAs": [
+          "https://github.com/fengseekling-coder/gravityport",
+          "https://www.npmjs.com/package/gravityport-mcp",
+          "https://www.youtube.com/@azhui_lab"
+        ],
         "author": { "@id": `${SITE}/#organization` },
         "publisher": { "@id": `${SITE}/#organization` },
         "offers": {
@@ -194,6 +211,56 @@ function englishJsonLd(en) {
           "price": "0",
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock"
+        }
+      }
+    ]
+  }, null, 2);
+}
+
+function englishArticleJsonLd({ dir, title, description, dateModified }) {
+  const url = `${SITE}/en/${dir}/`;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${url}#article`,
+        "url": url,
+        "headline": title,
+        "description": description,
+        "inLanguage": "en",
+        "dateModified": dateModified,
+        "isPartOf": { "@id": `${SITE}/#website` },
+        "about": { "@id": `${SITE}/#app` },
+        "author": { "@id": `${SITE}/#organization` },
+        "publisher": { "@id": `${SITE}/#organization` },
+        "image": `${SITE}/assets/og/gravityport-og-1200x630.jpg`
+      }
+    ]
+  }, null, 2);
+}
+
+function englishWebPageJsonLd({ dir, title, description, dateModified }) {
+  const url = `${SITE}/en/${dir}/`;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        "url": url,
+        "name": title,
+        "description": description,
+        "inLanguage": "en",
+        "dateModified": dateModified,
+        "isPartOf": { "@id": `${SITE}/#website` },
+        "about": { "@id": `${SITE}/#app` },
+        "publisher": { "@id": `${SITE}/#organization` },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": `${SITE}/assets/og/gravityport-og-1200x630.jpg`,
+          "width": 1200,
+          "height": 630
         }
       }
     ]
@@ -222,10 +289,12 @@ export function buildEnglishPage(indexHtml, strings) {
   setContent('property="og:image:alt"', en["meta.ogImageAlt"], "og:image:alt");
   html = replaceOnce(html, /<link rel="canonical" href="[^"]*" \/>/,
     `<link rel="canonical" href="${SITE}/en/" />`, "canonical link");
-  // The privacy pages get their own English twins (/en/privacy/), so these links stay inside
-  // /en/ instead of being rewritten to the Chinese page one level up.
+  // Sub-pages get their own English twins (/en/<dir>/), so these links stay inside
+  // /en/ instead of being rewritten to the Chinese pages one level up.
   html = replaceCount(html, /(\shref=")\.\/privacy\//g, "$1privacy/", "privacy links", 1);
   html = replaceCount(html, /(\shref=")\.\/guide\//g, "$1guide/", "guide links", 5);
+  html = replaceCount(html, /(\shref=")\.\/mcp\//g, "$1mcp/", "mcp links", 4);
+  html = replaceCount(html, /(\shref=")\.\/faq\//g, "$1faq/", "faq links", 2);
   // en/ sits one level down.
   html = html.replace(/(\s(?:href|src)=")\.\//g, "$1../");
   html = html.replace(/(\ssrcset=")([^"]*)(")/g, (_, a, list, b) => `${a}${list.replace(/(^|,\s*)\.\//g, "$1../")}${b}`);
@@ -259,10 +328,18 @@ export function loadGuideStrings(source, strings) {
   return loadPageStrings(source, strings, "site/guide-strings.js");
 }
 
-/* --- English sub-pages (/en/privacy/, /en/guide/) ---
+export function loadMcpStrings(source, strings) {
+  return loadPageStrings(source, strings, "site/mcp-strings.js");
+}
+
+export function loadFaqStrings(source, strings) {
+  return loadPageStrings(source, strings, "site/faq-strings.js");
+}
+
+/* --- English sub-pages (/en/privacy/, /en/guide/, /en/mcp/, /en/faq/) ---
    A Chinese sub-page switches language in place; its English twin is the same page with
    the English copy baked in. The privacy page keeps no data-page-lang, so it switches in place;
-   the guide page declares its language (page.fixedLang), so boot.js keeps each twin in its own
+   the guide, mcp and faq pages declare their language (page.fixedLang), so boot.js keeps each twin in its own
    language and only moves to the other twin when the visitor asked for it. The page sits one level deeper than its
    Chinese twin, so site files go two levels up while links to the home page and to the
    other sub-pages point inside /en/. Every link count is pinned, so a link added to the
@@ -284,11 +361,16 @@ function buildEnglishSubPage(html, strings, page) {
     (_, a, b) => `${a}${escapeAttr(en[descriptionKey])}${b}`, "meta description");
   html = replaceOnce(html, /<link rel="canonical" href="[^"]*" \/>/,
     `<link rel="canonical" href="${SITE}/en/${page.dir}/" />`, "canonical link");
+  if (page.jsonLd) {
+    const ld = page.jsonLd({ dir: page.dir, title: en[titleKey], description: en[descriptionKey], dateModified: page.dateModified });
+    html = replaceOnce(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">\n${ld.replace(/^/gm, "    ")}\n    </script>`, "JSON-LD block");
+  }
   // The toggle links to the Chinese twin.
   html = replaceOnce(html, new RegExp(`(\\shref=")\\/en\\/${page.dir}\\/(" data-lang-toggle)`), `$1/${page.dir}/$2`, "language toggle link");
-  // Links to the other sub-pages stay in English.
+  // Links to the other sub-pages stay in English (preserving any #fragment).
   for (const [dir, count] of Object.entries(page.siblingLinks)) {
-    html = replaceCount(html, new RegExp(`(\\shref=")\\.\\.\\/${dir}\\/(")`, "g"), `$1/en/${dir}/$2`, `${dir} links`, count);
+    html = replaceCount(html, new RegExp(`(\\shref=")\\.\\.\\/${dir}\\/(#[^"]*)?(")`, "g"), `$1/en/${dir}/$2$3`, `${dir} links`, count);
   }
   // Links to the home page go to the English home; everything else at ../ is a site file,
   // which sits one level further up from /en/<dir>/ than from /<dir>/.
@@ -305,13 +387,28 @@ function buildEnglishSubPage(html, strings, page) {
 
 export function buildEnglishPrivacyPage(privacyHtml, strings) {
   return buildEnglishSubPage(privacyHtml, strings, {
-    dir: "privacy", keyPrefix: "pp", stringsFile: "privacy-strings.js", siblingLinks: { guide: 2 }, homeAnchors: 5,
+    dir: "privacy", keyPrefix: "pp", stringsFile: "privacy-strings.js", siblingLinks: { guide: 2, mcp: 2, faq: 1 }, homeAnchors: 5,
   });
 }
 
 export function buildEnglishGuidePage(guideHtml, strings) {
   return buildEnglishSubPage(guideHtml, strings, {
-    dir: "guide", keyPrefix: "gd", stringsFile: "guide-strings.js", siblingLinks: { privacy: 2 }, homeAnchors: 5, fixedLang: true,
+    dir: "guide", keyPrefix: "gd", stringsFile: "guide-strings.js", siblingLinks: { privacy: 2, mcp: 2, faq: 1 }, homeAnchors: 5, fixedLang: true,
+    jsonLd: englishArticleJsonLd, dateModified: "2026-12-06",
+  });
+}
+
+export function buildEnglishMcpPage(mcpHtml, strings) {
+  return buildEnglishSubPage(mcpHtml, strings, {
+    dir: "mcp", keyPrefix: "mc", stringsFile: "mcp-strings.js", siblingLinks: { privacy: 3, guide: 2, faq: 2 }, homeAnchors: 6, fixedLang: true,
+    jsonLd: englishArticleJsonLd, dateModified: "2026-12-06",
+  });
+}
+
+export function buildEnglishFaqPage(faqHtml, strings) {
+  return buildEnglishSubPage(faqHtml, strings, {
+    dir: "faq", keyPrefix: "fq", stringsFile: "faq-strings.js", siblingLinks: { privacy: 4, guide: 3, mcp: 4 }, homeAnchors: 6, fixedLang: true,
+    jsonLd: englishWebPageJsonLd, dateModified: "2026-12-06",
   });
 }
 
@@ -331,4 +428,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(join(repoRoot, "en/guide"), { recursive: true });
   writeFileSync(join(repoRoot, "en/guide/index.html"), buildEnglishGuidePage(guideHtml, guideStrings));
   console.log("wrote en/guide/index.html");
+  const mcpHtml = readFileSync(join(repoRoot, "mcp/index.html"), "utf8");
+  const mcpStrings = loadMcpStrings(readFileSync(join(repoRoot, "site/mcp-strings.js"), "utf8"), strings);
+  mkdirSync(join(repoRoot, "en/mcp"), { recursive: true });
+  writeFileSync(join(repoRoot, "en/mcp/index.html"), buildEnglishMcpPage(mcpHtml, mcpStrings));
+  console.log("wrote en/mcp/index.html");
+  const faqHtml = readFileSync(join(repoRoot, "faq/index.html"), "utf8");
+  const faqStrings = loadFaqStrings(readFileSync(join(repoRoot, "site/faq-strings.js"), "utf8"), strings);
+  mkdirSync(join(repoRoot, "en/faq"), { recursive: true });
+  writeFileSync(join(repoRoot, "en/faq/index.html"), buildEnglishFaqPage(faqHtml, faqStrings));
+  console.log("wrote en/faq/index.html");
 }

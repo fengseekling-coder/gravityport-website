@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-page-lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="fq.meta.title">常见问题、工作流与方案对比 · GravityPort</title>
+    <meta name="description" data-i18n-attr="content:fq.meta.description" content="关于 GravityPort 的完整问答与方案对比：如何自动保存 ChatGPT、Gemini、Flow、Google AI Studio、Codex、Grok、即梦与 Lovart 生成的图片、视频与提示词到本地，版本树与自动分组机制、与通用素材库及浏览器插件的差异、GravityPort MCP 接入和隐私边界。" />
+    <meta name="theme-color" content="#f2f3f0" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GravityPort" />
+    <meta property="og:locale" data-i18n-attr="content:fq.meta.ogLocale" content="zh_CN" />
+    <meta property="og:title" data-i18n-attr="content:fq.meta.title" content="常见问题、工作流与方案对比 · GravityPort" />
+    <meta property="og:description" data-i18n-attr="content:fq.meta.description" content="关于 GravityPort 的完整问答与方案对比：如何自动保存 ChatGPT、Gemini、Flow、Google AI Studio、Codex、Grok、即梦与 Lovart 生成的图片、视频与提示词到本地，版本树与自动分组机制、与通用素材库及浏览器插件的差异、GravityPort MCP 接入和隐私边界。" />
+    <meta property="og:url" data-i18n-attr="content:fq.meta.ogUrl" content="https://gravityport.azhuilab.com/faq/" />
+    <meta property="og:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" data-i18n-attr="content:fq.meta.ogImageAlt" content="GravityPort 常见问题、工作流与方案对比" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg" />
+    <link rel="canonical" href="https://gravityport.azhuilab.com/faq/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://gravityport.azhuilab.com/faq/" />
+    <link rel="alternate" hreflang="en" href="https://gravityport.azhuilab.com/en/faq/" />
+    <link rel="alternate" hreflang="x-default" href="https://gravityport.azhuilab.com/en/faq/" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://gravityport.azhuilab.com/faq/#webpage",
+          "url": "https://gravityport.azhuilab.com/faq/",
+          "name": "常见问题、工作流与方案对比 · GravityPort",
+          "description": "关于 GravityPort 的完整问答与方案对比：如何自动保存 ChatGPT、Gemini、Flow、Google AI Studio、Codex、Grok、即梦与 Lovart 生成的图片、视频与提示词到本地，版本树与自动分组机制、与通用素材库及浏览器插件的差异、GravityPort MCP 接入和隐私边界。",
+          "inLanguage": "zh-CN",
+          "dateModified": "2026-12-06",
+          "isPartOf": { "@id": "https://gravityport.azhuilab.com/#website" },
+          "about": { "@id": "https://gravityport.azhuilab.com/#app" },
+          "publisher": { "@id": "https://gravityport.azhuilab.com/#organization" },
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://gravityport.azhuilab.com/assets/og/gravityport-og-1200x630.jpg",
+            "width": 1200,
+            "height": 630
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="../assets/gravityport-mark.svg?v=20261029-w2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="preload" href="../assets/fonts/archivo-latin.woff2?v=20261029-w2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/noto-sans-sc-900.woff2?v=20261206-seogeo" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../site/press.css?v=20261206-seogeo" />
+    <script src="../site/boot.js?v=20261129-guidelang"></script>
+    <script src="../site/strings.js?v=20261206-seogeo" defer></script>
+    <script src="../site/faq-strings.js?v=20261206-seogeo" defer></script>
+    <script src="../site/press.js?v=20261203-source" defer></script>
+  </head>
+  <body class="page-faq">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4.8 13a4.7 4.7 0 0 1 6.6-6.7l.6.6.6-.6a4.7 4.7 0 0 1 6.6 6.7Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l.7 12a1.5 1.5 0 0 0 1.5 1.5h5.6a1.5 1.5 0 0 0 1.5-1.5L17 7M10 10.5v6M14 10.5v6" /></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6.5L18.5 9" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M6.5 17.5l11-11" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4.5 4.5" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 4-.5 2-2 .9-1.9-.5-2 3.4 1.4 1.5v2.4l-1.4 1.5 2 3.4 1.9-.5 2 .9.5 2h4l.5-2 2-.9 1.9.5 2-3.4-1.4-1.5v-2.4l1.4-1.5-2-3.4-1.9.5-2-.9-.5-2Z" /><circle cx="11.5" cy="12" r="3" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="m4 13 2.5-8h11l2.5 8v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V13Z" /><path d="M4 13h5l1.5 3h3l1.5-3h5" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4ZM4 12l8 4 8-4M4 16l8 4 8-4" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M15.5 5.5v-1A1.5 1.5 0 0 0 14 3H4.5A1.5 1.5 0 0 0 3 4.5V14a1.5 1.5 0 0 0 1.5 1.5h1" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 3-3 4 4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H10l2.5 3h6A1.5 1.5 0 0 1 20 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m0 0 6-6m-6 6-6-6" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><ellipse cx="12" cy="12" rx="3.5" ry="8" /><path d="M4 12h16" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4.5 10.5 9 15" /><path d="M5 10.5h9.5a5 5 0 0 1 0 10H11" /></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path class="solid" d="M16.4 12.8c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3.1-.8 1.4 0 1.8.8 3.1.8 1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.6-1-2.7-3.8ZM14.1 5.9c.6-.8 1.1-1.9 1-3-1 .1-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z" /></symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24"><path class="solid" d="M3.5 5.6 10.3 4.7v6.6H3.5Zm7.6-1 9.4-1.3v8h-9.4Zm-7.6 7.6h6.8v6.6l-6.8-.9Zm7.6 0h9.4v8.1l-9.4-1.3Z" /></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H4V7a1 1 0 0 1 1-1h4Z" /></symbol>
+    </svg>
+
+    <a class="skip" href="#main" data-i18n="nav.skip">跳到正文</a>
+
+    <header class="masthead" data-masthead>
+      <div class="masthead__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页">
+          <img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="28" height="28" />
+          <span>GravityPort</span>
+        </a>
+        <nav class="masthead__nav" id="site-nav" data-i18n-attr="aria-label:nav.label" aria-label="主导航">
+          <a href="../#context" data-i18n="nav.features">功能</a>
+          <a href="../#sources" data-i18n="nav.sources">来源</a>
+          <a href="../#organize" data-i18n="nav.demo">演示</a>
+          <a href="../mcp/" data-i18n="nav.mcp">MCP</a>
+          <a href="../privacy/" data-i18n="nav.privacy">隐私</a>
+          <a href="../#download" data-i18n="nav.download">下载</a>
+          <a href="../guide/" data-i18n="nav.guide">指南</a>
+          <button class="masthead__contact" type="button" data-community-open data-i18n="nav.contact">联系</button>
+        </nav>
+        <div class="masthead__tools">
+          <a class="lang" href="/en/faq/" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="切换到英文">
+            <span data-lang-option="zh">中</span><i aria-hidden="true">/</i><span data-lang-option="en">EN</span>
+          </a>
+          <a class="masthead__cta" href="../#download" data-i18n="nav.cta">下载</a>
+          <button class="masthead__menu" type="button" aria-controls="site-nav" aria-expanded="false" data-menu-toggle data-i18n-attr="aria-label:nav.menu" aria-label="打开导航">
+            <svg aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- SHEET: intro -->
+      <section class="sheet sheet--ink" id="top" aria-labelledby="fq-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro" data-print>
+              <h1 class="display" id="fq-title" data-i18n-html="fq.title">常见问题与<br />方案对比</h1>
+              <p class="intro__lede" data-i18n="fq.lede">集中解答如何自动保存多平台 AI 图片、视频与提示词到本地，以及 GravityPort 在版本树、自动分组、MCP 协作、隐私边界和工具选型上的核心事实。</p>
+            </div>
+            <div class="keys" data-print>
+              <h2 class="keys__label mono" data-i18n="fq.keys.label">快速导航</h2>
+              <ul class="keys__list">
+                <li><a class="keys__link" href="#capture"><strong data-i18n="fq.k1.title">自动收录与提示词</strong><span data-i18n="fq.k1.body">8 大来源的图片与视频如何自动入库，参考图和指令怎样保留。</span></a></li>
+                <li><a class="keys__link" href="#organize"><strong data-i18n="fq.k2.title">版本树与自动分组</strong><span data-i18n="fq.k2.body">同一对话多轮改图的演进对比、Smart Stacks 规则与回收站恢复。</span></a></li>
+                <li><a class="keys__link" href="#compare"><strong data-i18n="fq.k3.title">方案对比</strong><span data-i18n="fq.k3.body">GravityPort 与通用本地素材库、单平台下载插件、云端图库的客观差异。</span></a></li>
+                <li><a class="keys__link" href="#privacy"><strong data-i18n="fq.k4.title">MCP、隐私与许可</strong><span data-i18n="fq.k4.body">Claude / Codex 接入方式、本地存储边界、系统支持与源码公开说明。</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 01 / 03</span><span class="mono">K FLOOD</span><span class="mono">FAQ · WORKFLOWS · COMPARISON</span></p>
+      </section>
+
+      <!-- SHEET: answers & comparison -->
+      <section class="sheet sheet--stock" id="answers" aria-label="FAQ">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="policy">
+              <nav class="policy__toc" data-i18n-attr="aria-label:fq.toc" aria-label="目录">
+                <p class="policy__toclabel mono" data-i18n="fq.toc">目录</p>
+                <a href="#capture" data-i18n="fq.toc.capture">自动收录与提示词</a>
+                <a href="#organize" data-i18n="fq.toc.organize">版本树与整理</a>
+                <a href="#compare" data-i18n="fq.toc.compare">方案对比</a>
+                <a href="#privacy" data-i18n="fq.toc.privacy">MCP、隐私与许可</a>
+              </nav>
+
+              <article class="policy__doc fq-doc">
+                <section class="policy__sec" id="capture" aria-labelledby="cap-title">
+                  <h2 id="cap-title" data-i18n="fq.cap.title">自动收录与提示词保存</h2>
+                  <div class="fq-list">
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.cap.q1">如何自动保存 ChatGPT、Gemini、即梦、Lovart 等平台生成的图片、视频与提示词到本地？</h3>
+                      <p data-i18n="fq.cap.a1">安装并打开 GravityPort 桌面版后，网页端来源（ChatGPT、Gemini、Flow、Google AI Studio、即梦、Lovart）通过随 App 内置的 Chrome / Chromium 浏览器扩展在后台自动收录；本机客户端来源（Codex、Grok）由桌面版直接读取。每张作品落盘到你指定的本地文件夹时，会自动附带可用提示词、参考图与生成来源记录，无需逐张右键另存为或手工复制粘贴。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.cap.q2">GravityPort 目前支持哪些 AI 平台？分别采用哪种收录方式？</h3>
+                      <p data-i18n="fq.cap.a2">共支持 8 个主要创作来源：ChatGPT（含 ChatGPT 桌面版对话同步）、Gemini、Flow、Google AI Studio、即梦与 Lovart 通过内置浏览器扩展自动收录；Codex 与 Grok（Grok Build CLI）由桌面版直接读取本机记录。图片和视频均可收录，同时支持在 Pinterest 网页上右键手动保存原图作为参考素材。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.cap.q3">提示词、我的原话和上传的参考图会一并保存吗？</h3>
+                      <p data-i18n="fq.cap.a3">会的。在 ChatGPT 与 Lovart 中，GravityPort 会同步保存你输入的原始指令、模型实际执行的提示词以及上传的参考图（参考图按内容哈希去重，作为私有附件绑定在生成记录下，不混入主画廊计数）；在 Gemini、Flow、Google AI Studio 与即梦中，会保守记录页面可见的对应提示词并明确标注状态，拿不到时如实留空，绝不伪造提示词。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.cap.q4">可以导入电脑里已有的图片和视频吗？会全盘扫描我的硬盘吗？</h3>
+                      <p data-i18n="fq.cap.a4">支持将电脑中已有的图片或视频直接拖入窗口导入，或通过 GravityPort MCP 的 asset_import_folder 工具按文件夹导入。GravityPort 绝不自动扫描系统的「下载」「桌面」或无关目录。</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="policy__sec" id="organize" aria-labelledby="org-title">
+                  <h2 id="org-title" data-i18n="fq.org.title">版本树、自动分组与本地管理</h2>
+                  <div class="fq-list">
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.org.q1">同一段对话反复修改一张图，怎么追踪版本树和每一轮的改动？</h3>
+                      <p data-i18n="fq.org.a1">GravityPort 会按对话轮次自动将同系列作品串成版本树（在 Lovart 中基于已有图片继续编辑的作品也会自动挂到原图下方）。在右侧详情或版本树画布中，可以任选两个版本并排对比，直接看到哪一轮的指令改变了画面；也可以手动拖拽连线调整版本关系。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.org.q2">自动分组（Smart Stacks）会打乱我手动整理的分组吗？</h3>
+                      <p data-i18n="fq.org.a2">不会。自动分组默认将同一来源、同一对话、同一 Flow 项目或同一 Codex 任务的素材收拢为一格堆叠，保持画廊整洁。你手动移出或解散的素材不会被再次自动合并，已命名的堆叠也会始终保留原名；你还可以随时新建自定义分组并拖拽归档。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.org.q3">本地素材库存在哪里？误删素材或换电脑怎么处理？</h3>
+                      <p data-i18n="fq.org.a3">所有原图、视频、缩略图、参考图附件与 SQLite 数据库都存放在你电脑上的单一文件夹内（默认 ~/GravityPort Library），可在「设置 → 存储」迁移至其他空目录。删除的素材会进入回收站保留 90 天并显示倒计时，删除当下支持即时撤销，也可随时恢复。</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="policy__sec" id="compare" aria-labelledby="cmp-title">
+                  <h2 id="cmp-title" data-i18n="fq.cmp.title">方案对比：GravityPort 与其他工具的区别</h2>
+                  <p class="fq-lede" data-i18n="fq.cmp.lede">不同工具擅长不同环节。以下按客观事实对照 GravityPort 与常见替代方案的定位边界，便于按实际工作流选型或组合使用。</p>
+                  <div class="cmp-wrap">
+                    <table class="cmp-table">
+                      <thead>
+                        <tr>
+                          <th scope="col" data-i18n="fq.cmp.h.dim">对比维度</th>
+                          <th scope="col" class="is-gp" data-i18n="fq.cmp.h.gp">GravityPort</th>
+                          <th scope="col" data-i18n="fq.cmp.h.dam">通用本地素材库（如 Eagle）</th>
+                          <th scope="col" data-i18n="fq.cmp.h.ext">单平台浏览器下载插件</th>
+                          <th scope="col" data-i18n="fq.cmp.h.cloud">AI 平台自带云端图库</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r1.d">多平台 AI 自动收录</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r1.gp">自动收录 8 大 AI 平台图片与视频，免手动保存</td>
+                          <td data-i18n="fq.cmp.r1.dam">强在通用设计收藏，需手动保存或单张采集</td>
+                          <td data-i18n="fq.cmp.r1.ext">通常仅支持 1 个网站，多平台需装多个插件</td>
+                          <td data-i18n="fq.cmp.r1.cloud">各平台各自孤立，无法跨平台汇总</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r2.d">提示词与参考图溯源</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r2.gp">自动绑定指令、Prompt、参考图与来源上下文</td>
+                          <td data-i18n="fq.cmp.r2.dam">需手动复制粘贴备注，难以自动关联多轮输入</td>
+                          <td data-i18n="fq.cmp.r2.ext">多以导出 ZIP / CSV 为主，缺乏长期可检索图库</td>
+                          <td data-i18n="fq.cmp.r2.cloud">仅保留单站对话内记录，跨对话检索困难</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r3.d">多轮版本树与对比</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r3.gp">按对话轮次自动生成版本树，支持并排对比</td>
+                          <td data-i18n="fq.cmp.r3.dam">无原生对话轮次版本树</td>
+                          <td data-i18n="fq.cmp.r3.ext">无版本树与演进对比视图</td>
+                          <td data-i18n="fq.cmp.r3.cloud">平铺在聊天流或网格里，缺少对比视图</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r4.d">数据归属与隐私</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r4.gp">100% 本地文件夹存储，无需注册账号</td>
+                          <td data-i18n="fq.cmp.r4.dam">本地存储为主（部分方案支持网盘同步）</td>
+                          <td data-i18n="fq.cmp.r4.ext">部分仅下载到本地，部分依赖第三方云端账号</td>
+                          <td data-i18n="fq.cmp.r4.cloud">存于平台云端，受账号与保留策略限制</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r5.d">AI 助手直连（MCP）</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r5.gp">内置 25 个本地 MCP 工具，直连 Claude 与 Codex</td>
+                          <td data-i18n="fq.cmp.r5.dam">通常需额外第三方脚本或社区插件</td>
+                          <td data-i18n="fq.cmp.r5.ext">无 MCP 协议支持</td>
+                          <td data-i18n="fq.cmp.r5.cloud">封闭在原平台内，难以供本地 Agent 检索</td>
+                        </tr>
+                        <tr>
+                          <th scope="row" data-i18n="fq.cmp.r6.d">协作与使用成本</th>
+                          <td class="is-gp" data-i18n="fq.cmp.r6.gp">免费下载；支持直接拖出文件到其他设计或素材软件</td>
+                          <td data-i18n="fq.cmp.r6.dam">多为买断或订阅制，适合与 GravityPort 配合归档</td>
+                          <td data-i18n="fq.cmp.r6.ext">免费或按功能订阅，缺少统一桌面管理体验</td>
+                          <td data-i18n="fq.cmp.r6.cloud">绑定对应平台会员，难离线管理</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="fq-note" data-i18n="fq.cmp.note">如果你已在使用 Eagle、Figma、Photoshop 等软件，可以直接从 GravityPort 窗口将原图拖入其中使用，两者并不冲突。</p>
+                </section>
+
+                <section class="policy__sec" id="privacy" aria-labelledby="prv-title">
+                  <h2 id="prv-title" data-i18n="fq.prv.title">MCP、隐私、系统与许可</h2>
+                  <div class="fq-list">
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.prv.q1">如何让 Claude Desktop、Claude Code 或 Codex 直接搜索本地 AI 素材库？</h3>
+                      <p><span data-i18n="fq.prv.a1">GravityPort 桌面版内置了本地 stdio MCP 服务器与 25 个工具。在「设置 → 连接 → AI 助手（MCP）」选择对应客户端一键复制配置即可接入，无需安装 Node.js；也支持通过 npx -y gravityport-mcp 启动。完整步骤与工具列表请看</span> <a href="../mcp/" data-i18n="fq.prv.a1link">GravityPort MCP 专题页</a><span data-i18n="fq.prv.a1end">。</span></p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.prv.q2">GravityPort 会把我的图片或提示词上传到服务器吗？</h3>
+                      <p><span data-i18n="fq.prv.a2">不会。所有素材、提示词、参考图与数据库都只保存在你的本地设备。除下载你要收录的素材外，桌面版自动联网仅用于检查版本更新和每日最多一次的匿名活跃信号，不包含任何素材、提示词、文件名或路径。详细说明见</span> <a href="../privacy/" data-i18n="fq.prv.a2link">隐私政策</a><span data-i18n="fq.prv.a2end">。</span></p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.prv.q3">支持哪些操作系统？Windows 安装为什么会提示一次安全确认？</h3>
+                      <p data-i18n="fq.prv.a3">支持搭载 Apple 芯片或 Intel 处理器的 Mac（macOS 12 及以上，已通过 Apple 公证），以及 Windows 10/11（x64 安装程序）。Windows 安装包目前尚未购买微软代码签名证书，因此首次运行可能触发 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；官网下载区提供 SHA-256 校验值供核对。</p>
+                    </div>
+                    <div class="fq-item">
+                      <h3 data-i18n="fq.prv.q4">GravityPort 免费吗？「源码公开（PolyForm Shield）」和开源有什么区别？</h3>
+                      <p data-i18n="fq.prv.a4">GravityPort 目前提供免费下载，无需账号即可使用全部核心本地管理与 MCP 功能。项目代码在 GitHub 上以 PolyForm Shield 1.0.0 协议公开，可供审阅安全与隐私边界；它属于「源码公开（source-available）」许可，而非 OSI 定义的开源协议，禁止直接拿源码做商业竞品分发。</p>
+                    </div>
+                  </div>
+                </section>
+              </article>
+            </div>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 02 / 03</span><span class="mono">K + 802 FLUO</span><span class="mono">CAPTURE · VERSIONS · COMPARISON · PRIVACY</span></p>
+      </section>
+
+      <!-- SHEET: next -->
+      <section class="sheet sheet--ink" id="next" aria-labelledby="fq-next-title">
+        <div class="trim">
+          <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+          <div class="live">
+            <div class="intro intro--compact" data-print>
+              <h2 class="display" id="fq-next-title" data-i18n="fq.next.title">延伸入口</h2>
+            </div>
+            <ul class="gd-after" data-print>
+              <li>
+                <h3 data-i18n="fq.n1.title">下载桌面版</h3>
+                <p data-i18n="fq.n1.body">获取 macOS（Apple 芯片 / Intel）与 Windows 安装包，免费下载使用。</p>
+                <a class="fq-more" href="../#download" data-i18n="fq.n1.cta">前往下载</a>
+              </li>
+              <li>
+                <h3 data-i18n="fq.n2.title">安装浏览器扩展</h3>
+                <p data-i18n="fq.n2.body">四步图文教程：从 App 文件夹加载一次，后续随桌面端自动更新。</p>
+                <a class="fq-more" href="../guide/" data-i18n="fq.n2.cta">查看安装指南</a>
+              </li>
+              <li>
+                <h3 data-i18n="fq.n3.title">接入 GravityPort MCP</h3>
+                <p data-i18n="fq.n3.body">Claude Desktop、Claude Code 与 Codex 配置示例和 25 个工具速查。</p>
+                <a class="fq-more" href="../mcp/" data-i18n="fq.n3.cta">打开 MCP 专题</a>
+              </li>
+              <li>
+                <h3 data-i18n="fq.n4.title">阅读隐私政策</h3>
+                <p data-i18n="fq.n4.body">逐项列出桌面端与浏览器扩展读取、存储与联网的完整边界。</p>
+                <a class="fq-more" href="../privacy/" data-i18n="fq.n4.cta">查看隐私政策</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="slug slug--sheet" aria-hidden="true"><span class="mono">SHEET 03 / 03</span><span class="mono">K FLOOD</span><span class="mono">DOWNLOAD · GUIDE · MCP · PRIVACY</span></p>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon__row">
+        <a class="brand" href="../" data-i18n-attr="aria-label:nav.home" aria-label="GravityPort 首页"><img src="../assets/gravityport-mark.svg?v=20261029-w2" alt="" width="24" height="24" /><span>GravityPort</span></a>
+        <p class="colophon__line" data-i18n="footer.line">让每一次 AI 创作，有迹可循</p>
+      </div>
+      <nav class="colophon__links" data-i18n-attr="aria-label:footer.label" aria-label="页脚导航">
+        <a href="../guide/" data-i18n="footer.guide">安装扩展</a>
+        <a href="../mcp/" data-i18n="footer.mcp">MCP 接入</a>
+        <a href="./" aria-current="page" data-i18n="footer.faq">常见问题</a>
+        <a href="../privacy/" data-i18n="footer.privacy">隐私政策</a>
+        <button class="textlink" type="button" data-community-open data-i18n="footer.community">WeChat</button>
+      </nav>
+      <p class="colophon__slug mono"><span>© <span data-year>2026</span> GravityPort</span><span data-i18n="footer.local">所有素材均存储于本地设备</span></p>
+    </footer>
+
+    <dialog class="contact" data-community-dialog aria-labelledby="contact-title">
+      <div class="contact__trim">
+        <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span><span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+        <img class="contact__code" src="../assets/gravityport-wechat-qr.svg" alt="" width="488" height="488" loading="lazy" data-i18n-attr="alt:community.alt" />
+        <div class="contact__head">
+          <h2 id="contact-title" data-i18n="community.title">联系</h2>
+          <form method="dialog"><button class="contact__close" type="submit" aria-label="关闭" data-i18n-attr="aria-label:community.close"><svg aria-hidden="true"><use href="#i-close" /></svg></button></form>
+        </div>
+        <dl class="contact__rows">
+          <div class="contact__row">
+            <dt data-i18n="community.wechat">WeChat</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="TrueSeaAi" aria-label="复制微信号 TrueSeaAi" data-i18n-attr="aria-label:community.copyLabel">TrueSeaAi<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+          <div class="contact__row contact__row--links">
+            <dt class="sr-only" data-i18n="community.channels">社群</dt>
+            <dd><a href="https://discord.gg/rArXAShSkQ" target="_blank" rel="noreferrer">Discord<svg aria-hidden="true"><use href="#i-external" /></svg></a><a href="https://chat.whatsapp.com/DIC3kaMDQs6L43wD8LXpBa?mode=gi_t" target="_blank" rel="noreferrer">WhatsApp<svg aria-hidden="true"><use href="#i-external" /></svg></a></dd>
+          </div>
+          <div class="contact__row">
+            <dt data-i18n="community.mail">邮箱</dt>
+            <dd><button class="contact__copy" type="button" data-copy-text="fengseekling@gmail.com" aria-label="复制邮箱 fengseekling@gmail.com" data-i18n-attr="aria-label:community.copyMail">fengseekling@gmail.com<svg class="contact__icon-copy" aria-hidden="true"><use href="#i-copy" /></svg><svg class="contact__icon-done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="contact__status" role="status" data-copy-status></span></dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+  </body>
+</html>

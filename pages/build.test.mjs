@@ -22,7 +22,7 @@ function makeFixtureRoot(parent) {
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, content);
   };
-  for (const dir of ['en', 'en/privacy', 'privacy', 'guide', 'demo']) write(`${dir}/index.html`, `page ${dir}\n`);
+  for (const dir of ['en', 'en/privacy', 'en/guide', 'en/mcp', 'en/faq', 'privacy', 'guide', 'mcp', 'faq', 'demo']) write(`${dir}/index.html`, `page ${dir}\n`);
   write('site/press.css', 'body{}\n');
   write('site/boot.js', '// boot\n');
   write('assets/picture.webp', 'webp\n');
@@ -31,6 +31,8 @@ function makeFixtureRoot(parent) {
     'index.html',
     'site-config.js',
     'desktop-release-feed.js',
+    'd4f8a2c91b7e4053a6c19e82f03b5d4a.txt',
+    'llms-full.txt',
     'llms.txt',
     'robots.txt',
     'sitemap.xml',
@@ -68,6 +70,8 @@ test('whitelisted files land in dist, excluded ones do not', () => {
     'index.html',
     'site-config.js',
     'desktop-release-feed.js',
+    'd4f8a2c91b7e4053a6c19e82f03b5d4a.txt',
+    'llms-full.txt',
     'llms.txt',
     'robots.txt',
     'sitemap.xml',
@@ -76,8 +80,13 @@ test('whitelisted files land in dist, excluded ones do not', () => {
     'google7924b9f0fcdd77fd.html',
     'en/index.html',
     'en/privacy/index.html',
+    'en/guide/index.html',
+    'en/mcp/index.html',
+    'en/faq/index.html',
     'privacy/index.html',
     'guide/index.html',
+    'mcp/index.html',
+    'faq/index.html',
     'demo/index.html',
     'site/press.css',
     'site/boot.js',
@@ -111,14 +120,18 @@ test('whitelisted files land in dist, excluded ones do not', () => {
   assert.deepEqual(copied.sort(), [
     'apple-touch-icon.png',
     'assets',
+    'd4f8a2c91b7e4053a6c19e82f03b5d4a.txt',
     'demo',
     'desktop-release-feed.js',
     'en',
+    'faq',
     'favicon.ico',
     'google7924b9f0fcdd77fd.html',
     'guide',
     'index.html',
+    'llms-full.txt',
     'llms.txt',
+    'mcp',
     'privacy',
     'robots.txt',
     'site',
@@ -166,12 +179,16 @@ test('the real repository builds without unclassified entries', () => {
     'en',
     'privacy',
     'guide',
+    'mcp',
+    'faq',
     'demo',
     'site',
     'assets',
     'index.html',
     'site-config.js',
     'desktop-release-feed.js',
+    'd4f8a2c91b7e4053a6c19e82f03b5d4a.txt',
+    'llms-full.txt',
     'llms.txt',
     'robots.txt',
     'sitemap.xml',

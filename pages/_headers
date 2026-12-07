@@ -50,6 +50,36 @@ https://:version.gravityport-site.pages.dev/*
 /guide/index.html
   Cache-Control: no-cache
 
+/en/guide/
+  Cache-Control: no-cache
+
+/en/guide/index.html
+  Cache-Control: no-cache
+
+/mcp/
+  Cache-Control: no-cache
+
+/mcp/index.html
+  Cache-Control: no-cache
+
+/en/mcp/
+  Cache-Control: no-cache
+
+/en/mcp/index.html
+  Cache-Control: no-cache
+
+/faq/
+  Cache-Control: no-cache
+
+/faq/index.html
+  Cache-Control: no-cache
+
+/en/faq/
+  Cache-Control: no-cache
+
+/en/faq/index.html
+  Cache-Control: no-cache
+
 # The home page embeds /demo/ in an iframe, so it needs the same policy with
 # frame-ancestors 'self' instead of 'none'. The ! prefix drops the /* CSP so
 # the two policies are not concatenated.
