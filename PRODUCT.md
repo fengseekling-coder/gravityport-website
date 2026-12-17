@@ -51,7 +51,7 @@ Not available yet — must not be presented as available:
 
 Pricing (as the site states it):
 - GravityPort is free to use, with no sign-up.
-- Site copy says "free" and links to the licence on GitHub; it never quotes or paraphrases the licence terms.
+- Site copy says "free" and "open source", names the Apache License 2.0 and links to the licence on GitHub. The FAQ may sum it up in one line (use, modify and redistribute, including commercially; the name and logo are not covered); nothing else restates the terms.
 
 Website constraints (technical):
 - Static site: plain HTML, CSS and JavaScript, no build step. Deployed by GitHub Actions to Cloudflare Pages (project `gravityport-site`); merging to `main` publishes it.
@@ -71,7 +71,7 @@ Website constraints (technical):
 - Images for marketing visuals will come from the user's own generated work, chosen by the user (they approve every image before it goes public).
 - There are no testimonials, user counts, download numbers, press quotes, customer logos or benchmarks. None may be invented.
 - WeChat QR code: `assets/gravityport-wechat-qr.svg` (vector; use the SVG, a PNG export looked blurry).
-- GitHub repository: `fengseekling-coder/gravityport` (source available).
+- GitHub repository: `fengseekling-coder/gravityport` (open source, Apache License 2.0).
 
 ## Product Principles
 
@@ -90,4 +90,4 @@ Decided by the owner on 2026-10-22; these override anything above.
 - Exception: the download area keeps the one-line first-open steps for macOS (click Open at the downloaded-app prompt; the app is notarized from 0.3.10) and Windows (Run anyway), and the extension steps say to tick auto-capture. These are steps, not caveats; without them new users cannot open the app or get automatic capture (owner, 10-22).
 - Positioning in one line: AI 素材管理工具 / AI asset manager.
 - Core feature copy (owner, 2026-10-25, revised 2026-11-13) is the reference for feature names, the source list and claims: GravityPort｜AI 素材管理工具 (ChatGPT · Gemini · Flow · Google AI Studio · Codex · Grok · 即梦); Auto-Capture｜自动收录: Automatically captures generated images and videos into your library.｜自动收录生成的图片与视频素材; Prompts & Context｜创作溯源: Preserves prompts, reference images, and provenance with every asset.｜同步保存提示词、参考图与生成来源; Version Tree｜版本树: Tracks every round of iterations within a conversation.｜完整记录同一对话的多轮生成与修改; Smart Stacks｜自动分组: Organizes related assets by generation source and conversation.｜按生成来源与所属对话自动归类素材; 100% Local｜本地存储: Stores all assets and metadata locally on your device.｜所有素材与记录均存储于本地设备; GravityPort MCP｜GravityPort MCP: Enables AI assistants to access and manage your library directly.｜支持 AI 助手直接连接与管理素材库; Free Download｜免费下载 (macOS · Windows · gravityport.azhuilab.com). Copy that conflicts with it is changed to match.
-- Don't say "open source"; "source on GitHub" is fine. Don't say "free for personal use".
+- Say "open source" (Apache License 2.0); never "source-available" or "源码公开", which described the earlier licence. Don't say "free for personal use".

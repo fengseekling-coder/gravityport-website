@@ -98,3 +98,9 @@ git push origin <分支名>
 仓库 Actions 需要两个 Secrets：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。令牌只保存在 GitHub Secrets，不放入仓库。
 
 正式包按以下约定保存：`downloads/GravityPort-darwin-arm64-版本.dmg`、`downloads/GravityPort-win32-x64-版本.zip`，带安装程序的版本还有 `downloads/GravityPort-win32-x64-版本.exe`。R2 上只保留最新四组完整的桌面包，旧包不出现在官网页面。浏览器扩展只随 App 提供（2026-11-28 起），官网不再放扩展包。
+
+## 许可
+
+本仓库的代码以 [Apache License 2.0](LICENSE) 开源。网站的文字内容、图片与视频（包括 `assets/work/` 中的作品）以及 GravityPort 名称和标志不在此许可范围内，保留所有权利。`assets/fonts/` 中的字体沿用各自的许可。
+
+The code in this repository is licensed under the [Apache License 2.0](LICENSE). The site's written content, images and videos (including the artwork in `assets/work/`) and the GravityPort name and logo are not covered by this license; all rights reserved. The fonts in `assets/fonts/` keep their own licenses.

@@ -65,7 +65,7 @@ test("both home pages carry exactly one JSON-LD graph with the app entity", () =
     assert.match(app.operatingSystem, /Windows/);
     assert.ok(Array.isArray(app.featureList) && app.featureList.length >= 6, `${name}: SoftwareApplication carries featureList`);
     assert.ok(typeof app.softwareRequirements === "string" && app.softwareRequirements.length > 0, `${name}: SoftwareApplication carries softwareRequirements`);
-    assert.equal(app.license, `${GITHUB}/blob/main/LICENSE`, `${name}: SoftwareApplication points to the PolyForm Shield license`);
+    assert.equal(app.license, `${GITHUB}/blob/main/LICENSE`, `${name}: SoftwareApplication points to the Apache License 2.0`);
     assert.deepEqual(app.sameAs, [GITHUB, NPM_MCP, YOUTUBE], `${name}: app sameAs lists official GitHub, npm, and YouTube`);
     const org = graphNode(data, "Organization");
     assert.equal(org.name, "azhuilab");
@@ -75,9 +75,9 @@ test("both home pages carry exactly one JSON-LD graph with the app entity", () =
     assert.equal(app.softwareVersion, undefined, `${name}: no softwareVersion (would go stale every release)`);
     assert.equal(app.aggregateRating, undefined, `${name}: no rating`);
     assert.equal(app.review, undefined, `${name}: no review`);
-    // The licence is PolyForm Noncommercial, so the markup must not claim open source.
+    // The licence is the Apache License 2.0; the markup must not carry the earlier source-available wording.
     const raw = JSON.stringify(data);
-    assert.ok(!/open source|开源/i.test(raw), `${name}: no open-source claim`);
+    assert.ok(!/source[- ]available|源码公开|PolyForm/i.test(raw), `${name}: no source-available wording`);
   }
 });
 
@@ -414,7 +414,7 @@ test("guide, mcp and faq pages each carry valid localized JSON-LD referencing sh
     assert.equal(node.headline ?? node.name, title, `${label}: title matches meta title`);
     assert.equal(node.about["@id"], `${SITE}/#app`, `${label}: about points to #app`);
     assert.equal(node.isPartOf["@id"], `${SITE}/#website`, `${label}: isPartOf points to #website`);
-    assert.ok(!/open source|开源/i.test(JSON.stringify(blocks[0])), `${label}: no open-source claim in JSON-LD`);
+    assert.ok(!/source[- ]available|源码公开|PolyForm/i.test(JSON.stringify(blocks[0])), `${label}: no source-available wording in JSON-LD`);
   }
 });
 
@@ -432,5 +432,15 @@ test("llms.txt and llms-full.txt cover all 10 pages, 8 sources, and 25 MCP tools
   }
   for (const m of zhMcp.matchAll(/<dt class="mono">([^<]+)<\/dt>/g)) {
     assert.ok(full.includes(`\`${m[1]}\``), `llms-full.txt documents MCP tool ${m[1]}`);
+  }
+});
+
+test("public copy names the Apache License 2.0 and drops the earlier source-available wording", () => {
+  const read = (file) => readFileSync(join(repoRoot, file), "utf8");
+  for (const file of ["index.html", "en/index.html", "faq/index.html", "en/faq/index.html", "site/strings.js", "site/faq-strings.js", "llms.txt", "llms-full.txt"]) {
+    assert.ok(!/PolyForm|source[- ]available|源码公开/i.test(read(file)), `${file}: no source-available wording`);
+  }
+  for (const file of ["faq/index.html", "en/faq/index.html", "llms.txt", "llms-full.txt"]) {
+    assert.match(read(file), /Apache License 2\.0/, `${file}: names the Apache License 2.0`);
   }
 });

@@ -12,7 +12,7 @@
 - Extension install guide (ZH): https://gravityport.azhuilab.com/guide/
 - Privacy policy (EN): https://gravityport.azhuilab.com/en/privacy/
 - Privacy policy (ZH): https://gravityport.azhuilab.com/privacy/
-- Source code (PolyForm Shield 1.0.0, source-available): https://github.com/fengseekling-coder/gravityport
+- Source code (Apache License 2.0, open source): https://github.com/fengseekling-coder/gravityport
 - npm MCP wrapper: https://www.npmjs.com/package/gravityport-mcp
 - YouTube channel: https://www.youtube.com/@azhui_lab
 
@@ -44,7 +44,7 @@ Local files can also be imported via drag-and-drop or the `asset_import_folder` 
 4. **Smart Stacks**: Automatically groups related assets by generation source, conversation, Flow project, or Codex task so each series occupies one card. Manually unstacked or dissolved items remain separate; named stacks keep their names.
 5. **100% Local Storage**: All originals, videos, previews, thumbnails, reference attachments, and the SQLite database live inside one folder you choose (defaulting to `~/GravityPort Library`). No account, no cloud sync, no uploads. Deleted items go to Trash for 90 days with immediate undo.
 6. **GravityPort MCP**: Built-in local `stdio` MCP server exposing 25 tools so AI assistants (Claude Desktop, Claude Code, Codex, and other MCP clients) can search, inspect, organize, and record assets directly.
-7. **Free Download**: Available for macOS (Apple silicon and Intel, Apple notarized) and Windows 10/11 (x64 installer). Source code is published under the PolyForm Shield 1.0.0 source-available license (not an OSI open-source license).
+7. **Free Download**: Available for macOS (Apple silicon and Intel, Apple notarized) and Windows 10/11 (x64 installer). Source code is open source under the Apache License 2.0.
 
 ---
 
