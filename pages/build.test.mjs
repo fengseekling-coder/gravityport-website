@@ -43,7 +43,7 @@ function makeFixtureRoot(parent) {
     write(file, `${file}\n`);
   }
   for (const name of ['admin', 'browser-extension', 'downloads', 'ops', 'scripts']) write(`${name}/keep.txt`);
-  for (const file of ['DEPLOYMENT.md', 'DESIGN.md', 'PRODUCT.md', 'README.md', 'domain-changed.html']) write(file);
+  for (const file of ['DEPLOYMENT.md', 'DESIGN.md', 'LICENSE', 'NOTICE', 'PRODUCT.md', 'README.md', 'domain-changed.html']) write(file);
   write('.gitignore', 'ignored\n');
   write('.hidden/secret.txt', 'secret\n');
   write('site/.DS_Store', 'junk\n');
@@ -107,6 +107,8 @@ test('whitelisted files land in dist, excluded ones do not', () => {
     'scripts',
     'DEPLOYMENT.md',
     'DESIGN.md',
+    'LICENSE',
+    'NOTICE',
     'PRODUCT.md',
     'README.md',
     'domain-changed.html',

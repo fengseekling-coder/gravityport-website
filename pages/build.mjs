@@ -39,6 +39,8 @@ const DO_NOT_PUBLISH_DIRECTORIES = new Set([
 const DO_NOT_PUBLISH_ROOT_FILES = new Set([
   'DEPLOYMENT.md',
   'DESIGN.md',
+  'LICENSE',
+  'NOTICE',
   'PRODUCT.md',
   'README.md',
   'domain-changed.html',

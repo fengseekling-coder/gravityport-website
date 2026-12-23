@@ -14,7 +14,7 @@ For the complete single-file reference (all 25 MCP tools, configuration snippets
 - Smart Stacks: Organizes related assets by generation source and conversation. Images from one conversation, Flow project, or Codex task stack into a single card.
 - 100% Local: Stores all assets and metadata locally on your device.
 - GravityPort MCP: Built-in local stdio MCP server with 25 tools (`npx -y gravityport-mcp` or zero-Node.js desktop app config) enabling Claude Desktop, Claude Code, and Codex to search and manage your library directly.
-- Free Download: macOS · Windows · gravityport.azhuilab.com (source available under PolyForm Shield 1.0.0)
+- Free Download: macOS · Windows · gravityport.azhuilab.com (open source under the Apache License 2.0)
 
 ## Privacy
 

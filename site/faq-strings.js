@@ -17,7 +17,7 @@ Object.assign(window.GP_STRINGS.zh, {
   "fq.k3.title": "方案对比",
   "fq.k3.body": "GravityPort 与通用本地素材库、单平台下载插件、云端图库的客观差异。",
   "fq.k4.title": "MCP、隐私与许可",
-  "fq.k4.body": "Claude / Codex 接入方式、本地存储边界、系统支持与源码公开说明。",
+  "fq.k4.body": "Claude / Codex 接入方式、本地存储边界、系统支持与开源许可。",
 
   "fq.toc": "目录",
   "fq.toc.capture": "自动收录与提示词",
@@ -93,8 +93,8 @@ Object.assign(window.GP_STRINGS.zh, {
   "fq.prv.a2end": "。",
   "fq.prv.q3": "支持哪些操作系统？Windows 安装为什么会提示一次安全确认？",
   "fq.prv.a3": "支持搭载 Apple 芯片或 Intel 处理器的 Mac（macOS 12 及以上，已通过 Apple 公证），以及 Windows 10/11（x64 安装程序）。Windows 安装包目前尚未购买微软代码签名证书，因此首次运行可能触发 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；官网下载区提供 SHA-256 校验值供核对。",
-  "fq.prv.q4": "GravityPort 免费吗？「源码公开（PolyForm Shield）」和开源有什么区别？",
-  "fq.prv.a4": "GravityPort 目前提供免费下载，无需账号即可使用全部核心本地管理与 MCP 功能。项目代码在 GitHub 上以 PolyForm Shield 1.0.0 协议公开，可供审阅安全与隐私边界；它属于「源码公开（source-available）」许可，而非 OSI 定义的开源协议，禁止直接拿源码做商业竞品分发。",
+  "fq.prv.q4": "GravityPort 免费吗？采用什么开源许可？",
+  "fq.prv.a4": "GravityPort 目前提供免费下载，无需账号即可使用全部核心本地管理与 MCP 功能。项目代码以 Apache License 2.0 在 GitHub 开源，可以免费使用、修改和再分发，包括商业用途；GravityPort 名称和标志不在许可范围内。",
 
   "fq.next.title": "延伸入口",
   "fq.n1.title": "下载桌面版",
@@ -128,7 +128,7 @@ Object.assign(window.GP_STRINGS.en, {
   "fq.k3.title": "Tool Comparison",
   "fq.k3.body": "Objective comparison against general asset managers, single-site downloaders, and cloud galleries.",
   "fq.k4.title": "MCP, Privacy & License",
-  "fq.k4.body": "Connecting Claude or Codex, local storage guarantees, OS support, and PolyForm Shield.",
+  "fq.k4.body": "Connecting Claude or Codex, local storage guarantees, OS support, and the open-source license.",
 
   "fq.toc": "Contents",
   "fq.toc.capture": "Auto-Capture & Prompts",
@@ -204,8 +204,8 @@ Object.assign(window.GP_STRINGS.en, {
   "fq.prv.a2end": ".",
   "fq.prv.q3": "Which operating systems are supported, and why does Windows show a one-time security warning?",
   "fq.prv.a3": "GravityPort runs on macOS 12 or later (both Apple silicon and Intel, Apple notarized) and Windows 10/11 (x64 installer). The Windows installer is not Microsoft code-signed yet, so Windows SmartScreen may show a one-time prompt—click More info → Run anyway, and verify the SHA-256 hash listed on the download section if you wish.",
-  "fq.prv.q4": "Is GravityPort free? What does source-available (PolyForm Shield) mean?",
-  "fq.prv.a4": "GravityPort is a free download with no account required for local asset management and MCP access. The source code is published on GitHub under the PolyForm Shield 1.0.0 license so anyone can inspect how it handles data and privacy; it is source-available rather than an OSI open-source license, preventing competing commercial redistribution of the codebase.",
+  "fq.prv.q4": "Is GravityPort free? Which open-source license does it use?",
+  "fq.prv.a4": "GravityPort is a free download with no account required for local asset management and MCP access. The source code is open source on GitHub under the Apache License 2.0: anyone can use, modify and redistribute it, including for commercial purposes. The GravityPort name and logo are not covered by the license.",
 
   "fq.next.title": "Where to go next",
   "fq.n1.title": "Download desktop app",
